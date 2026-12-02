@@ -1,0 +1,26 @@
+.info-card {
+  @apply bg-white rounded-2xl p-5
+         border border-gray-100 shadow-sm;
+}
+
+.info-label {
+  @apply text-sm text-gray-500 mb-2;
+}
+
+.info-value {
+  @apply text-xl font-bold text-gray-900;
+}
+
+.nutrition-card {
+  @apply bg-orange-50 rounded-2xl
+         p-6 text-center;
+}
+
+.nutrition-value {
+  @apply text-2xl md:text-3xl
+         font-bold text-orange-600;
+}
+
+.nutrition-label {
+  @apply text-sm text-gray-500 mt-2;
+}

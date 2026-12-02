@@ -1,0 +1,81 @@
+<div class="min-h-screen bg-[#FAF8F5] px-6 py-12 md:px-16">
+
+  <div class="max-w-7xl mx-auto mb-12">
+
+    <a routerLink="/" class="text-orange-500 font-medium
+             hover:text-orange-600">
+      ← Back to Home
+    </a>
+
+    <p class="text-orange-500 uppercase tracking-widest font-semibold text-sm mt-8 mb-3"
+    >
+      Your collection
+    </p>
+
+    <h1 class="text-4xl md:text-5xl font-bold text-gray-900">
+      Bookmarked Recipes
+    </h1>
+
+    <p class="text-gray-500 mt-4 text-lg">
+      All your favorite recipes, saved in one place.
+    </p>
+
+  </div>
+
+  <div class="max-w-7xl mx-auto">
+
+    @if (bookmarkedRecipes$ | async; as recipes) {
+
+      @if (recipes.length > 0) {
+
+        <div class="grid grid-cols-1 sm:grid-cols-2
+                    lg:grid-cols-3 gap-8">
+
+          <app-recipe-card
+            *ngFor="let recipe of recipes"
+            [recipe]="recipe"
+          ></app-recipe-card>
+
+        </div>
+
+      } @else {
+
+        <div
+          class="flex flex-col items-center
+                 justify-center text-center
+                 py-24 bg-white rounded-3xl
+                 border border-gray-100">
+
+          <div class="w-20 h-20 rounded-full
+                   bg-orange-50 flex items-center
+                   justify-center mb-6">
+            <span class="text-4xl text-orange-500">♡</span>
+          </div>
+
+          <h2 class="text-2xl font-bold text-gray-900">
+            No bookmarks yet
+          </h2>
+
+          <p class="text-gray-500 mt-3 max-w-md">
+            Save recipes you love by clicking
+            the bookmark icon on any recipe card.
+          </p>
+
+          <a routerLink="/"
+            class="mt-8 bg-orange-500
+                   hover:bg-orange-600
+                   text-white font-semibold
+                   px-7 py-3 rounded-full
+                   transition">
+            Discover Recipes
+          </a>
+
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</div>

@@ -1,0 +1,232 @@
+<div class="min-h-screen bg-[#FAF8F5]">
+
+  @if (recipe) {
+    <div class="max-w-7xl mx-auto px-6 pt-8">
+
+      <a routerLink="/" class="text-orange-500 font-semibold hover:text-orange-600">
+        ← Back to recipes
+      </a>
+
+    </div>
+
+    <section class="max-w-7xl mx-auto px-6 py-8">
+
+      <div class="relative h-[45vh] md:h-[60vh] rounded-3xl overflow-hidden">
+
+        <img [src]="recipe.image" [alt]="recipe.name"
+          class="absolute inset-0 w-full h-full
+                 object-cover"
+        />
+
+        <div class="absolute inset-0
+                 bg-gradient-to-t
+                 from-black/80 via-black/20
+                 to-transparent"></div>
+
+        <div class="absolute bottom-0 left-0
+                 p-8 md:p-14 text-white" >
+
+          <span class="bg-orange-500 text-white
+                   px-4 py-2 rounded-full
+                   text-sm font-semibold"
+          >
+            {{ recipe.category }}
+          </span>
+
+          <h1 class="text-4xl md:text-6xl
+                   font-bold mt-6"
+          >
+            {{ recipe.name }}
+          </h1>
+
+          <p class="text-white/80 mt-4 text-lg">
+            {{ recipe.description }}
+          </p>
+
+        </div>
+
+      </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4
+                gap-4 mt-8">
+
+      <div class="info-card">
+        <p class="info-label">Cooking Time</p>
+        <p class="info-value">
+          {{ recipe.cookingTime }} min
+        </p>
+      </div>
+
+      <div class="info-card">
+        <p class="info-label">Difficulty</p>
+        <p class="info-value">
+          {{ recipe.difficulty }}
+        </p>
+      </div>
+
+      <div class="info-card">
+        <p class="info-label">Servings</p>
+        <p class="info-value">
+          {{ recipe.servings }} people
+        </p>
+      </div>
+
+      <div class="info-card">
+        <p class="info-label">Rating</p>
+        <p class="info-value">
+          ★ {{ recipe.rating }}
+        </p>
+      </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3
+             gap-8 mt-12 pb-20">
+
+      <div class="bg-white rounded-3xl
+               p-6 md:p-8 shadow-sm
+               border border-gray-100">
+
+        <h2 class="text-2xl font-bold
+                   text-gray-900 mb-6">
+          Ingredients
+        </h2>
+
+        <p class="text-gray-500 mb-6">
+          Everything you need to prepare this recipe.
+        </p>
+
+        <div
+          *ngFor="let ingredient of recipe.ingredients"
+          class="flex items-center justify-between
+                 gap-4 py-4 border-b
+                 border-gray-100 last:border-0"
+        >
+
+          <span class="text-gray-700">
+            {{ ingredient.name }}
+          </span>
+
+          <span class="text-orange-500
+                       font-semibold text-sm">
+            {{ ingredient.quantity }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="lg:col-span-2 bg-white
+               rounded-3xl p-6 md:p-8
+               shadow-sm border border-gray-100">
+
+        <h2 class="text-2xl font-bold
+                   text-gray-900 mb-6">
+          Cooking Instructions
+        </h2>
+
+        <p class="text-gray-500 mb-8">
+          Follow these simple steps to make your dish.
+        </p>
+
+        <div
+          *ngFor="let instruction of recipe.instructions;
+                  let i = index"
+          class="flex gap-5 mb-8 last:mb-0"
+        >
+
+          <div
+            class="flex-shrink-0 w-10 h-10
+                   rounded-full bg-orange-100
+                   text-orange-600 font-bold
+                   flex items-center justify-center"
+          >
+            {{ i + 1 }}
+          </div>
+
+          <p class="text-gray-700 leading-7 pt-1">
+            {{ instruction }}
+          </p>
+
+        </div>
+
+     </div>
+
+    <div class="lg:col-span-3 bg-white
+             rounded-3xl p-6 md:p-8
+             shadow-sm border border-gray-100">
+      <h2 class="text-2xl font-bold
+                 text-gray-900 mb-2">
+        Nutrition Information
+      </h2>
+
+      <p class="text-gray-500 mb-8">
+        Approximate nutrition per serving.
+      </p>
+
+      <div class="grid grid-cols-2 md:grid-cols-4
+               gap-4">
+
+        <div class="nutrition-card">
+          <p class="nutrition-value">
+            {{ recipe.nutrition.calories }}
+          </p>
+          <p class="nutrition-label">Calories (kcal)</p>
+        </div>
+
+        <div class="nutrition-card">
+          <p class="nutrition-value">
+            {{ recipe.nutrition.protein }}g
+          </p>
+          <p class="nutrition-label">Protein</p>
+        </div>
+
+        <div class="nutrition-card">
+          <p class="nutrition-value">
+            {{ recipe.nutrition.carbohydrates }}g
+          </p>
+          <p class="nutrition-label">Carbohydrates</p>
+        </div>
+
+        <div class="nutrition-card">
+          <p class="nutrition-value">
+            {{ recipe.nutrition.fat }}g
+          </p>
+          <p class="nutrition-label">Fat</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    </div>
+
+  </section>
+
+  } @else {
+    <div class="min-h-screen flex flex-col
+             items-center justify-center
+             text-center px-6">
+
+      <h1 class="text-4xl font-bold
+                 text-gray-900">
+        Recipe not found
+      </h1>
+
+      <p class="text-gray-500 mt-4">
+        This recipe may have been removed
+        or the link is incorrect.
+      </p>
+
+      <a routerLink="/"
+        class="mt-8 bg-orange-500
+               text-white px-7 py-3
+               rounded-full font-semibold">
+        Back to Home
+      </a>
+
+    </div>
+
+  }
+
+</div>
