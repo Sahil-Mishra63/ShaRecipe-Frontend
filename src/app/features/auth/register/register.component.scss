@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.form-label {
+  display: block;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  outline: none;
+  color: #374151;
+  font-size: 14px;
+  transition: 0.2s ease;
+
+  &:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.08);
+  }
+}
+
+.role-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 15px;
+  padding: 16px 10px;
+  text-align: center;
+  transition: 0.2s ease;
+
+  &:hover {
+    border-color: #fb923c;
+  }
+}
+
+.selected-role {
+  border: 2px solid #f97316;
+  background: #fff7ed;
+}

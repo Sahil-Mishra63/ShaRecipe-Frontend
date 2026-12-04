@@ -27,4 +27,6 @@ export interface Recipe{
     cuisine?: string;
     keywords?: string[];
     dietaryTags?: string[];
+    preparationTime?: number;
+    status?: 'Draft' | 'Published';
 }

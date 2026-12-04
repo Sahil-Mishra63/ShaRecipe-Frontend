@@ -4,6 +4,15 @@ import { ProfileComponent } from './features/profile/profile.component';
 import { FullrecipeComponent } from './features/fullrecipe/fullrecipe.component';
 import { BookmarksComponent } from './features/bookmarks/bookmarks.component';
 import { RecipeDetailsComponent } from './features/recipe-details/recipe-details.component';
+import { CreateRecipeComponent } from './features/create-recipe/create-recipe.component';
+import { LoginComponent } from './features/auth/login/login.component';
+import { RegisterComponent } from './features/auth/register/register.component';
+import { ForgotPasswordComponent } from './features/auth/forgot-password/forgot-password.component';
+import { UserDashboardComponent } from './features/user-dashboard/user-dashboard.component';
+import { AdminDashboardComponent } from './features/admin-dashboard/admin-dashboard.component';
+import { CreatorDashboardComponent } from './features/creator-dashboard/creator-dashboard.component';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
     {
@@ -25,6 +34,50 @@ export const routes: Routes = [
     {
         path: 'recipes/:id',
         component: RecipeDetailsComponent
+    },
+    {
+        path: 'create-recipe',
+        component: CreateRecipeComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['RECIPE_CREATOR', 'ADMIN']
+        }
+    },
+    {
+        path: 'login',
+        component: LoginComponent
+    },
+    {
+        path: 'register',
+        component: RegisterComponent
+    },
+    {
+        path: 'forgot-password',
+        component: ForgotPasswordComponent
+    },
+    {
+        path: 'user/dashboard',
+        component: UserDashboardComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['USER']
+        }
+    },
+    {
+        path: 'creator/dashboard',
+        component: CreatorDashboardComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['RECIPE_CREATOR']
+        }
+    },
+    {
+        path: 'admin/dashboard',
+        component: AdminDashboardComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['ADMIN']
+        }
     },
     {
         path: '**',

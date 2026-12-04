@@ -1,0 +1,525 @@
+
+<div class="min-h-screen bg-[#FAF8F5]">
+
+  <!-- Header -->
+  <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-6">
+
+    <a routerLink="/" class="inline-flex items-center gap-2 text-gray-500 hover:text-orange-500 transition text-sm font-medium">
+      ← Back to Home
+    </a>
+
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mt-8">
+
+      <div>
+        <p class="text-orange-500 text-sm font-bold uppercase tracking-[0.2em] mb-3">
+          Share your passion
+        </p>
+
+        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
+          Create a Recipe<span class="text-orange-500">.</span>
+        </h1>
+
+        <p class="text-gray-500 mt-3 max-w-xl">
+          Every great dish has a story. Share yours with the SHARECIPE community.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 text-sm text-gray-500">
+        <span class="w-2 h-2 rounded-full bg-green-500"></span>
+        Your recipe is being created
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Main Content -->
+  <div class="max-w-7xl mx-auto px-6 md:px-10 pb-20">
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Form -->
+      <div class="lg:col-span-2 space-y-7">
+
+
+        <!-- 01 Basic Information -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">01</span>
+
+            <div>
+              <h2>Basic Information</h2>
+              <p>Let's start with the essentials of your dish.</p>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+
+            <div>
+              <label class="form-label">Recipe Name *</label>
+
+              <input
+                type="text"
+                [(ngModel)]="recipe.name"
+                placeholder="e.g. Creamy Garlic Parmesan Pasta"
+                class="form-input"
+              />
+            </div>
+
+            <div>
+              <label class="form-label">Description *</label>
+
+              <textarea
+                [(ngModel)]="recipe.description"
+                rows="4"
+                placeholder="Tell everyone what makes this recipe special..."
+                class="form-input resize-none"
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+              <div>
+                <label class="form-label">Category *</label>
+
+                <select [(ngModel)]="recipe.category" class="form-input">
+                  <option value="">Select category</option>
+
+                  <option *ngFor="let category of categories" [value]="category">
+                    {{ category }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label">Cuisine</label>
+
+                <select [(ngModel)]="recipe.cuisine" class="form-input">
+                  <option value="">Select cuisine</option>
+
+                  <option *ngFor="let cuisine of cuisines" [value]="cuisine">
+                    {{ cuisine }}
+                  </option>
+                </select>
+              </div>
+
+            </div>
+
+            <div>
+              <label class="form-label">Difficulty Level</label>
+
+              <div class="flex flex-wrap gap-3">
+
+                <button
+                  type="button"
+                  *ngFor="let level of ['Easy', 'Medium', 'Hard']"
+                  (click)="recipe.difficulty = level"
+                  [class.active-choice]="recipe.difficulty === level"
+                  class="choice-button"
+                >
+                  {{ level }}
+                </button>
+
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- 02 Recipe Image -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">02</span>
+
+            <div>
+              <h2>Recipe Cover Image</h2>
+              <p>Give your dish the spotlight it deserves.</p>
+            </div>
+          </div>
+
+          <div
+            *ngIf="!imagePreview"
+            class="upload-area"
+          >
+
+            <input
+              type="file"
+              accept="image/*"
+              (change)="onImageSelected($event)"
+              id="recipeImage"
+              class="hidden"
+            />
+
+            <label for="recipeImage" class="cursor-pointer block">
+
+              <div class="upload-icon">
+                <span class="text-3xl">📷</span>
+              </div>
+
+              <h3 class="font-bold text-gray-800 mt-4">
+                Upload your recipe image
+              </h3>
+
+              <p class="text-gray-400 text-sm mt-2">
+                Click to browse or choose an image from your device
+              </p>
+
+              <p class="text-gray-400 text-xs mt-4">
+                JPG, PNG or WEBP · Maximum 5MB
+              </p>
+
+            </label>
+
+          </div>
+
+          <div *ngIf="imagePreview" class="relative rounded-2xl overflow-hidden">
+
+            <img
+              [src]="imagePreview"
+              alt="Recipe preview"
+              class="w-full h-72 object-cover"
+            />
+
+            <button
+              type="button"
+              (click)="removeImage()"
+              class="absolute top-4 right-4 bg-white text-red-500 px-4 py-2 rounded-full shadow-md text-sm font-semibold"
+            >
+              Remove Image
+            </button>
+
+          </div>
+
+        </section>
+
+
+        <!-- 03 Cooking Details -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">03</span>
+
+            <div>
+              <h2>Cooking Details</h2>
+              <p>Help people understand how much time they need.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+            <div>
+              <label class="form-label">Prep Time (min)</label>
+
+              <input
+                type="number"
+                min="0"
+                [(ngModel)]="recipe.preparationTime"
+                class="form-input"
+              />
+            </div>
+
+            <div>
+              <label class="form-label">Cook Time (min)</label>
+
+              <input
+                type="number"
+                min="0"
+                [(ngModel)]="recipe.cookingTime"
+                class="form-input"
+              />
+            </div>
+
+            <div>
+              <label class="form-label">Servings</label>
+
+              <input
+                type="number"
+                min="1"
+                [(ngModel)]="recipe.servings"
+                class="form-input"
+              />
+            </div>
+
+          </div>
+
+          <div class="mt-7">
+
+            <label class="form-label">Dietary Preferences</label>
+
+            <div class="flex flex-wrap gap-3">
+
+              <button
+                type="button"
+                *ngFor="let option of dietaryOptions"
+                (click)="toggleDietaryTag(option)"
+                [class.active-choice]="recipe.dietaryTags.includes(option)"
+                class="choice-button"
+              >
+                {{ option }}
+                <span *ngIf="recipe.dietaryTags.includes(option)">✓</span>
+              </button>
+
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- 04 Ingredients -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">04</span>
+
+            <div>
+              <h2>Ingredients</h2>
+              <p>List everything needed to prepare this dish.</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+
+            <div
+              *ngFor="let ingredient of ingredients; let i = index"
+              class="flex flex-col sm:flex-row gap-3 items-start sm:items-center"
+            >
+
+              <span class="ingredient-number">
+                {{ i + 1 }}
+              </span>
+
+              <input
+                type="text"
+                [(ngModel)]="ingredient.name"
+                placeholder="Ingredient name"
+                class="form-input flex-1"
+              />
+
+              <input
+                type="text"
+                [(ngModel)]="ingredient.quantity"
+                placeholder="e.g. 2 cups"
+                class="form-input sm:max-w-40"
+              />
+
+              <button
+                type="button"
+                (click)="removeIngredient(i)"
+                [disabled]="ingredients.length === 1"
+                class="remove-button"
+                aria-label="Remove ingredient"
+              >
+                ✕
+              </button>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="addIngredient()"
+            class="add-button mt-6"
+          >
+            + Add Ingredient
+          </button>
+
+        </section>
+
+
+        <!-- 05 Instructions -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">05</span>
+
+            <div>
+              <h2>Cooking Instructions</h2>
+              <p>Walk everyone through your recipe, one step at a time.</p>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+
+            <div
+              *ngFor="let instruction of instructions; let i = index"
+              class="flex gap-4 items-start"
+            >
+
+              <div class="step-number">
+                {{ i + 1 }}
+              </div>
+
+              <input type="text"
+                [(ngModel)]="instructions[i]"
+                rows="3"
+                [placeholder]="'Describe step ' + (i + 1) + '...'"
+                class="form-input flex-1 resize-none"
+              >
+
+              <button
+                type="button"
+                (click)="removeInstruction(i)"
+                [disabled]="instructions.length === 1"
+                class="remove-button mt-3"
+                aria-label="Remove instruction"
+              >
+                ✕
+              </button>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="addInstruction()"
+            class="add-button mt-6"
+          >
+            + Add Another Step
+          </button>
+
+        </section>
+
+
+        <!-- 06 Nutrition -->
+        <section class="form-section">
+
+          <div class="section-heading">
+            <span class="section-number">06</span>
+
+            <div>
+              <h2>Nutrition Information</h2>
+              <p>Provide approximate nutritional values per serving.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-5">
+
+            <div>
+              <label class="form-label">Calories (kcal)</label>
+              <input type="number" min="0" [(ngModel)]="recipe.calories" class="form-input" />
+            </div>
+
+            <div>
+              <label class="form-label">Protein (g)</label>
+              <input type="number" min="0" [(ngModel)]="recipe.protein" class="form-input" />
+            </div>
+
+            <div>
+              <label class="form-label">Carbs (g)</label>
+              <input type="number" min="0" [(ngModel)]="recipe.carbohydrates" class="form-input" />
+            </div>
+
+            <div>
+              <label class="form-label">Fat (g)</label>
+              <input type="number" min="0" [(ngModel)]="recipe.fat" class="form-input" />
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row justify-end gap-4">
+
+          <button
+            type="button"
+            (click)="submitRecipe('Draft')"
+            class="draft-button"
+          >
+            Save as Draft
+          </button>
+
+          <button
+            type="button"
+            (click)="submitRecipe('Published')"
+            class="publish-button"
+          >
+            Publish Recipe →
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- Right Sidebar -->
+      <aside class="space-y-6">
+
+        <!-- Live Preview -->
+        <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm lg:sticky lg:top-8">
+
+          <p class="text-orange-500 uppercase tracking-widest text-xs font-bold mb-4">
+            Live Preview
+          </p>
+
+          <div class="rounded-2xl overflow-hidden bg-[#FAF8F5]">
+
+            <div class="h-48 bg-orange-50 flex items-center justify-center">
+
+              <img
+                *ngIf="imagePreview"
+                [src]="imagePreview"
+                alt="Recipe preview"
+                class="w-full h-full object-cover"
+              />
+
+              <span *ngIf="!imagePreview" class="text-5xl">🍲</span>
+
+            </div>
+
+            <div class="p-5">
+
+              <span class="text-orange-500 text-xs font-bold uppercase tracking-wider">
+                {{ recipe.category || 'Recipe Category' }}
+              </span>
+
+              <h3 class="text-xl font-bold text-gray-900 mt-2 break-words">
+                {{ recipe.name || 'Your Recipe Name' }}
+              </h3>
+
+              <p class="text-gray-500 text-sm mt-3 line-clamp-3">
+                {{ recipe.description || 'Your recipe description will appear here.' }}
+              </p>
+
+              <div class="flex items-center justify-between mt-5 pt-4 border-t border-gray-100 text-sm text-gray-500">
+
+                <span>◷ {{ recipe.cookingTime || 0 }} min</span>
+
+                <span>{{ recipe.difficulty || 'Difficulty' }}</span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="mt-6 bg-orange-50 rounded-2xl p-4">
+
+            <p class="font-semibold text-gray-800 text-sm">
+              A little tip!
+            </p>
+
+            <p class="text-gray-500 text-xs leading-5 mt-2">
+              Add a beautiful food image and detailed instructions to make your recipe stand out.
+            </p>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, map, combineLatest } from 'rxjs';
 import { Recipe } from '../../shared/models/recipe.model';
 
 @Injectable({
@@ -125,6 +125,10 @@ export class RecipeService {
         }
     ];
 
+    private recipesSubject = new BehaviorSubject<Recipe[]>(this.recipes);
+
+    recipe$ = this.recipesSubject.asObservable();
+
     //bookmark ids
     private bookmarkedIdsSubject = new BehaviorSubject<number[]>(this.loadBookmarks());
 
@@ -132,18 +136,34 @@ export class RecipeService {
 
     //automatically produce the bookmarked recipe objects
 
-    bookmarkedRecipes$ = this.bookmarkedIds$.pipe(
-        map(ids => this.recipes.filter(recipe => ids.includes(recipe.id)))
+    bookmarkedRecipes$ = combineLatest([
+        this.bookmarkedIds$,
+        this.recipe$
+    ]).pipe(
+        map(([ids, recipes]) => recipes.filter(recipe => ids.includes(recipe.id)))
     );
+
+    addRecipe(recipe: Recipe): void {
+        const currentRecipes = this.recipesSubject.value;
+        const updatedRecipes = [
+            recipe,
+            ...currentRecipes
+        ];
+
+        this.recipesSubject.next(updatedRecipes);
+        console.log('Updated recipes',updatedRecipes);
+    }
 
     //return all recipes
     getRecipes(): Recipe[]{
-        return this.recipes;
+        return this.recipesSubject.value;
     }
 
     //return one recipe by id
     getRecipeById(id: number): Recipe | undefined {
-        return this.recipes.find(recipe => recipe.id === id);
+        return this.recipesSubject.value.find(
+            recipe => recipe.id === id
+        );
     }
 
     //check whether a recipe is bookmarked

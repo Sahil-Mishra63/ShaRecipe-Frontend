@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { RecipeDetailsComponent } from '../recipe-details/recipe-details.component';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
@@ -35,7 +34,11 @@ export class FullrecipeComponent implements OnInit{
   constructor(private recipeService: RecipeService) {}
  
   ngOnInit(): void {
-    this.recipes = this.recipeService.getRecipes();
+    this.recipeService.recipe$.subscribe(recipes => {
+      this.recipes = recipes.filter(
+        recipe => recipe.status !== 'Draft'
+      );
+    });
   }
 
   selectCategory(category: string): void{

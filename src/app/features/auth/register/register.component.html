@@ -1,0 +1,170 @@
+
+<div class="min-h-screen bg-[#FAF8F5] flex items-center justify-center px-5 py-12">
+
+  <div class="w-full max-w-5xl bg-white rounded-[30px] shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+    <div class="hidden md:flex flex-col justify-between p-12 bg-[#738488] text-white relative overflow-hidden">
+
+      <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full border-[50px] border-white/10"></div>
+
+      <a routerLink="/" class="text-2xl font-black relative z-10">
+        SHARECIPE.
+      </a>
+
+      <div class="relative z-10">
+        <p class="uppercase tracking-[0.2em] text-sm font-semibold text-orange-100">
+          Join our community
+        </p>
+
+        <h1 class="text-5xl font-bold leading-tight mt-5">
+          Your recipes.<br/>
+          Your stories.<br/>
+          Your community.
+        </h1>
+
+        <p class="mt-6 text-orange-100 leading-7">
+          Discover new dishes, share your creations and make every meal memorable.
+        </p>
+      </div>
+
+      <p class="text-sm text-orange-100 relative z-10">
+        A place where food brings everyone together.
+      </p>
+
+    </div>
+
+
+    <div class="p-8 sm:p-12 md:p-14">
+
+      <a routerLink="/" class="md:hidden text-xl font-black text-orange-500">
+        SHARECIPE.
+      </a>
+
+      <p class="text-orange-500 uppercase tracking-widest text-xs font-bold mt-8 md:mt-0">
+        Get started
+      </p>
+
+      <h2 class="text-3xl font-bold text-gray-900 mt-3">
+        Create an account
+      </h2>
+
+      <p class="text-gray-500 mt-3">
+        Become a part of the SHARECIPE community.
+      </p>
+
+      <form (ngSubmit)="onRegister()" class="mt-8 space-y-5">
+
+        <div>
+          <label class="form-label">Full Name</label>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="name"
+            required
+            placeholder="Enter your full name"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label class="form-label">Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            email
+            placeholder="you@example.com"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label class="form-label">Password</label>
+
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            required
+            placeholder="Minimum 8 characters"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label class="form-label">Confirm Password</label>
+
+          <input
+            type="password"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            required
+            placeholder="Re-enter your password"
+            class="form-input"
+          />
+        </div>
+
+        <div>
+          <label class="form-label mb-3">
+            How would you like to join?
+          </label>
+
+          <div class="grid grid-cols-2 gap-3">
+
+            <button
+              type="button"
+              (click)="role = 'USER'"
+              [class.selected-role]="role === 'USER'"
+              class="role-card"
+            >
+              <span class="font-bold block mt-2">Food Lover</span>
+              <span class="text-xs text-gray-500 block mt-1">
+                Discover and plan meals
+              </span>
+            </button>
+
+            <button
+              type="button"
+              (click)="role = 'RECIPE_CREATOR'"
+              [class.selected-role]="role === 'RECIPE_CREATOR'"
+              class="role-card"
+            >
+              <span class="font-bold block mt-2">Recipe Creator</span>
+              <span class="text-xs text-gray-500 block mt-1">
+                Create and share recipes
+              </span>
+            </button>
+
+          </div>
+        </div>
+
+        <div *ngIf="errorMessage"
+             class="bg-red-50 text-red-600 p-3 rounded-xl text-sm">
+          {{ errorMessage }}
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="loading"
+          class="w-full bg-[#738488] text-white py-4 rounded-xl font-bold hover:bg-orange-600 transition disabled:opacity-60"
+        >
+          {{ loading ? 'Creating account...' : 'Create Account →' }}
+        </button>
+
+      </form>
+
+      <p class="text-center text-gray-500 mt-7 text-sm">
+        Already have an account?
+
+        <a routerLink="/login"
+           class="text-orange-500 font-bold hover:text-orange-600">
+          Sign In
+        </a>
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
