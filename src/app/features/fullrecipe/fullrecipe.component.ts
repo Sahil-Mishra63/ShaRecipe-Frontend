@@ -1,23 +1,38 @@
-import { Component, OnInit } from '@angular/core';
+
+import { Component, OnInit, DestroyRef, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
 import { Recipe } from '../../shared/models/recipe.model';
 import { RecipeService } from '../../core/services/recipe.service';
-import {FormsModule} from '@angular/forms';
-
+import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 
 @Component({
   selector: 'app-fullrecipe',
   standalone: true,
-  imports: [RouterModule, CommonModule, RecipeCardComponent, FormsModule],
+  imports: [
+    RouterModule,
+    CommonModule,
+    RecipeCardComponent,
+    FormsModule,
+    NavbarComponent
+  ],
   templateUrl: './fullrecipe.component.html',
   styleUrl: './fullrecipe.component.scss'
 })
-export class FullrecipeComponent implements OnInit{
-  
+export class FullrecipeComponent implements OnInit {
+
+  private destroyRef = inject(DestroyRef);
+
   recipes: Recipe[] = [];
-  selectedCategory: string = 'All';
+
+  isLoading = true;
+  errorMessage = '';
+
+  selectedCategory = 'All';
   searchTerm = '';
   ingredientSearch = '';
 
@@ -31,32 +46,78 @@ export class FullrecipeComponent implements OnInit{
     'Beverages'
   ];
 
-  constructor(private recipeService: RecipeService) {}
- 
-  ngOnInit(): void {
-    this.recipeService.recipe$.subscribe(recipes => {
-      this.recipes = recipes.filter(
-        recipe => recipe.status !== 'Draft'
-      );
-    });
+  constructor(public recipeService: RecipeService) {}
+
+  retryLoading(): void {
+    this.isLoading = true;
+    this.errorMessage = '';
+
+    this.recipeService.loadPublishedRecipes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isLoading = false;
+        },
+        error: (error) => {
+          console.error(error);
+          this.isLoading = false;
+          this.errorMessage = 'Unable to load recipes. Please try again.';
+        }
+      });
   }
 
-  selectCategory(category: string): void{
+  ngOnInit(): void {
+
+    // Subscribe to the shared recipe data
+    this.recipeService.recipe$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(recipes => {
+        this.recipes = recipes.filter(
+          recipe => recipe.status !== 'Draft'
+        );
+      });
+
+    this.isLoading = this.recipeService.getRecipes().length === 0;
+    // Fetch recipes from MongoDB
+    this.recipeService.loadPublishedRecipes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.errorMessage = '';
+        },
+        error: (error) => {
+          console.error('Failed to load recipes:', error);
+          this.isLoading = false;
+          this.errorMessage = 'Unable to load recipes. Please try again.';
+        }
+      });
+  }
+
+  selectCategory(category: string): void {
     this.selectedCategory = category;
   }
 
-  get filteredRecipes(): Recipe[]{
+  get filteredRecipes(): Recipe[] {
+
     const search = this.searchTerm.trim().toLowerCase();
 
-    const ingredients = this.ingredientSearch.split(',').map(item => item.trim().toLowerCase()).filter(item => item.length > 0);
+    const ingredients = this.ingredientSearch
+      .split(',')
+      .map(item => item.trim().toLowerCase())
+      .filter(item => item.length > 0);
 
     return this.recipes.filter(recipe => {
-      
-      const matchesCategory = this.selectedCategory === 'All' || recipe.category.toLowerCase() === this.selectedCategory.toLowerCase();
 
-      const recipeIngredients = recipe.ingredients.map(ingredient => ingredient.name.toLowerCase());
+      const matchesCategory =
+        this.selectedCategory === 'All' ||
+        recipe.category.toLowerCase() ===
+        this.selectedCategory.toLowerCase();
 
-       const searchableText = [
+      const recipeIngredients = (recipe.ingredients ?? [])
+        .map(ingredient => ingredient.name.toLowerCase());
+
+      const searchableText = [
         recipe.name,
         recipe.description,
         recipe.category,
@@ -71,7 +132,6 @@ export class FullrecipeComponent implements OnInit{
         search === '' ||
         searchableText.includes(search);
 
-      // Ingredient-based search
       const matchesIngredients =
         ingredients.length === 0 ||
         ingredients.some(searchIngredient =>

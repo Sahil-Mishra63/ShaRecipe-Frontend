@@ -1,11 +1,12 @@
-
+<app-navbar></app-navbar>
 <div class="min-h-screen bg-[#FAF8F5]">
 
   <!-- Header -->
   <div class="max-w-7xl mx-auto px-6 md:px-10 pt-10 pb-6">
 
-    <a routerLink="/" class="inline-flex items-center gap-2 text-gray-500 hover:text-orange-500 transition text-sm font-medium">
-      ← Back to Home
+     
+    <a routerLink="/creator/dashboard" class="inline-flex items-center gap-2 text-gray-500 hover:text-orange-500 transition text-sm font-medium">
+      ← Back to Dashboard
     </a>
 
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mt-8">
@@ -16,11 +17,16 @@
         </p>
 
         <h1 class="text-4xl md:text-5xl font-bold text-gray-900 tracking-tight">
-          Create a Recipe<span class="text-orange-500">.</span>
+           {{ editMode ? 'Edit Recipe' : 'Create a Recipe' }}
+          <span class="text-orange-500">.</span>
         </h1>
 
         <p class="text-gray-500 mt-3 max-w-xl">
-          Every great dish has a story. Share yours with the SHARECIPE community.
+          {{
+            editMode
+              ? 'Make changes to your recipe and keep sharing your passion.'
+              : 'Every great dish has a story. Share yours with the SHARECIPE community.'
+          }}
         </p>
       </div>
 
@@ -114,7 +120,7 @@
 
                 <button
                   type="button"
-                  *ngFor="let level of ['Easy', 'Medium', 'Hard']"
+                  *ngFor="let level of ['easy', 'medium', 'hard']"
                   (click)="recipe.difficulty = level"
                   [class.active-choice]="recipe.difficulty === level"
                   class="choice-button"
@@ -348,7 +354,7 @@
           <div class="space-y-5">
 
             <div
-              *ngFor="let instruction of instructions; let i = index"
+              *ngFor="let instruction of instructions; let i = index; trackBy: trackByIndex"
               class="flex gap-4 items-start"
             >
 
@@ -356,12 +362,12 @@
                 {{ i + 1 }}
               </div>
 
-              <input type="text"
+              <textarea
                 [(ngModel)]="instructions[i]"
-                rows="3"
                 [placeholder]="'Describe step ' + (i + 1) + '...'"
-                class="form-input flex-1 resize-none"
-              >
+                rows="3"
+                class="form-input flex-1 resize-y"
+              ></textarea>
 
               <button
                 type="button"
@@ -386,6 +392,7 @@
           </button>
 
         </section>
+
 
 
         <!-- 06 Nutrition -->
@@ -433,17 +440,29 @@
           <button
             type="button"
             (click)="submitRecipe('Draft')"
+            [disabled]="isSubmitting || isLoading"
             class="draft-button"
           >
             Save as Draft
           </button>
 
           <button
+            *ngIf="editMode"
+            type="button"
+            (click)="saveChanges()"
+            [disabled]="isSubmitting || isLoading"
+            class="draft-button"
+          >
+            Save Changes
+          </button>
+
+          <button
             type="button"
             (click)="submitRecipe('Published')"
+            [disabled]="isSubmitting || isLoading"
             class="publish-button"
           >
-            Publish Recipe →
+            {{ isSubmitting ? 'Saving...' : (editMode ? 'Publish Recipe →' : 'Publish Recipe →') }}
           </button>
 
         </div>

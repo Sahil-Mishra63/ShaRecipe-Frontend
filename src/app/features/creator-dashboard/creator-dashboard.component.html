@@ -1,8 +1,289 @@
-<div class="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-6">
-  <div class="text-center bg-white p-12 rounded-3xl shadow-sm">
-    <!-- <div class="text-5xl mb-5">👨‍🍳</div> -->
-    <h1 class="text-3xl font-bold text-gray-900">Creator Dashboard</h1>
-    <p class="text-gray-500 mt-3">Your recipe creation workspace is coming soon.</p>
-    <a routerLink="/create-recipe" class="inline-block mt-7 text-orange-500 font-semibold">Create a Recipe →</a>
+
+<app-navbar></app-navbar>
+<div class="min-h-screen bg-[#FAF8F5] px-5 py-10 md:px-10">
+
+  <div class="max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-10">
+
+      <div>
+        <p class="text-orange-500 font-semibold text-sm tracking-wide uppercase">
+          Creator Workspace
+        </p>
+
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
+          My Dashboard
+        </h1>
+
+        <p class="text-gray-500 mt-2">
+          Manage your recipes and share something delicious.
+        </p>
+      </div>
+
+      <a
+        routerLink="/create-recipe"
+        class="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl transition shadow-sm"
+      >
+        <span class="text-xl">+</span>
+        Create Recipe
+      </a>
+
+    </div>
+
+
+    <!-- Loading -->
+    @if (loading) {
+
+      <div class="bg-white rounded-2xl p-12 text-center shadow-sm">
+        <div class="w-10 h-10 border-4 border-orange-100 border-t-orange-500 rounded-full animate-spin mx-auto"></div>
+
+        <p class="text-gray-500 mt-4">
+          Loading your recipes...
+        </p>
+      </div>
+
+    }
+
+    @else {
+
+      <!-- Error -->
+      @if (errorMessage) {
+
+        <div class="bg-red-50 border border-red-200 text-red-600 rounded-xl p-5 mb-8">
+          {{ errorMessage }}
+
+          <button
+            (click)="loadMyRecipes()"
+            class="ml-3 underline font-semibold"
+          >
+            Try again
+          </button>
+        </div>
+
+      }
+
+      @else {
+
+        <!-- Statistics -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+
+          <!-- Total Recipes -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-orange-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-500 text-sm font-medium">
+                  Total Recipes
+                </p>
+
+                <h2 class="text-3xl font-bold text-gray-900 mt-3">
+                  {{ totalRecipes }}
+                </h2>
+              </div>
+
+          
+            </div>
+          </div>
+
+          <!-- Published -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-green-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-500 text-sm font-medium">
+                  Published Recipes
+                </p>
+
+                <h2 class="text-3xl font-bold text-gray-900 mt-3">
+                  {{ publishedRecipes }}
+                </h2>
+              </div>
+
+              
+            </div>
+          </div>
+
+          <!-- Drafts -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-yellow-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-gray-500 text-sm font-medium">
+                  Draft Recipes
+                </p>
+
+                <h2 class="text-3xl font-bold text-gray-900 mt-3">
+                  {{ draftRecipes }}
+                </h2>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- Recipe Section -->
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900">
+              My Recipes
+            </h2>
+
+            <p class="text-gray-500 text-sm mt-1">
+              All the recipes you've created.
+            </p>
+          </div>
+
+          <button
+            (click)="loadMyRecipes()"
+            class="text-orange-500 hover:text-orange-600 font-semibold text-sm"
+          >
+            ↻ Refresh Recipes
+          </button>
+
+        </div>
+
+
+        <!-- Empty State -->
+        @if (recipes.length === 0) {
+
+          <div class="bg-white rounded-2xl p-12 text-center shadow-sm">
+
+            <div class="text-6xl mb-5">
+              👨‍🍳
+            </div>
+
+            <h3 class="text-xl font-bold text-gray-900">
+              Your kitchen is waiting!
+            </h3>
+
+            <p class="text-gray-500 mt-2 max-w-md mx-auto">
+              You haven't created any recipes yet. Start sharing your
+              favourite dishes with the community.
+            </p>
+
+            <a
+              routerLink="/create-recipe"
+              class="inline-block mt-6 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-xl transition"
+            >
+              Create Your First Recipe
+            </a>
+
+            <a
+              routerLink="/creator/drafts"
+              class="inline-flex items-center justify-center gap-2 bg-white border border-orange-200 text-orange-600 hover:bg-orange-50 font-semibold px-6 py-3 rounded-xl transition"
+            >
+              📝 My Drafts
+            </a>
+
+          </div>
+
+        }
+
+        @else {
+
+          <!-- Recipe Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            @for (recipe of recipes; track recipe.id) {
+
+              <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition border border-gray-100">
+
+                <!-- Image -->
+                <div class="relative h-52 bg-orange-50">
+
+                  <img
+                    [src]="recipe.image || 'assets/images/img1.jpg'"
+                    [alt]="recipe.name"
+                    class="w-full h-full object-cover"
+                  />
+
+                  <!-- Status -->
+                  <span
+                    class="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-bold"
+                    [ngClass]="{
+                      'bg-green-100 text-green-700': recipe.status === 'Published',
+                      'bg-yellow-100 text-yellow-700': recipe.status === 'Draft'
+                    }"
+                  >
+                    {{ recipe.status || 'Published' }}
+                  </span>
+
+                </div>
+
+
+                <!-- Content -->
+                <div class="p-5">
+
+                  <p class="text-orange-500 text-xs font-semibold uppercase tracking-wide">
+                    {{ recipe.category }}
+                  </p>
+
+                  <h3 class="text-lg font-bold text-gray-900 mt-2 line-clamp-1">
+                    {{ recipe.name }}
+                  </h3>
+
+                  <p class="text-gray-500 text-sm mt-2 line-clamp-2">
+                    {{ recipe.description }}
+                  </p>
+
+
+                  <!-- Recipe Info -->
+                  <div class="flex items-center gap-4 mt-5 text-sm text-gray-500">
+
+                    <span>
+                      ⏱ {{ recipe.cookingTime }} min
+                    </span>
+
+                    <span>
+                      🍽 {{ recipe.servings }} servings
+                    </span>
+
+                  </div>
+
+
+                  <!-- Actions -->
+                  <div class="flex items-center justify-between gap-3 mt-5 pt-4 border-t border-gray-100">
+
+                    <span class="text-xs text-gray-400">
+                      {{ recipe.createdAt ? (recipe.createdAt | date:'mediumDate') : 'Recently created' }}
+                    </span>
+
+                    <button
+                      (click)="deleteRecipe(recipe)"
+                      [disabled]="deletingRecipeId === recipe.id"
+                      class="text-red-500 hover:text-red-700 text-sm font-semibold disabled:opacity-50"
+                    >
+                      {{
+                        deletingRecipeId === recipe.id
+                          ? 'Deleting...'
+                          : 'Delete'
+                      }}
+                    </button>
+
+                    <a
+                      [routerLink]="['/edit-recipe', recipe.id]"
+                      class="text-orange-500 hover:text-orange-700 text-sm font-semibold"
+                    >
+                      Edit
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      }
+
+    }
+
   </div>
+
 </div>

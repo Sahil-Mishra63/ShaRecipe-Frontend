@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { RecipeService } from '../../core/services/recipe.service';
 import { RecipeCardComponent } from '../../shared/components/recipe-card/recipe-card.component';
+import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
 
 @Component({
   selector: 'app-bookmarks',
   standalone: true,
-  imports: [CommonModule, RouterModule, RecipeCardComponent],
+  imports: [CommonModule, RouterModule, RecipeCardComponent, NavbarComponent],
   templateUrl: './bookmarks.component.html',
   styleUrl: './bookmarks.component.scss'
 })

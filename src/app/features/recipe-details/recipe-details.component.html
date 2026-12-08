@@ -1,6 +1,11 @@
 <div class="min-h-screen bg-[#FAF8F5]">
 
-  @if (recipe) {
+  @if (loading){
+    <div class="text-center py-20">
+      <p>Loading recipe...</p>
+    </div>
+  }
+  @else if (recipe) {
     <div class="max-w-7xl mx-auto px-6 pt-8">
 
       <a routerLink="/" class="text-orange-500 font-semibold hover:text-orange-600">
@@ -196,6 +201,316 @@
         </div>
 
       </div>
+
+
+      <!-- RATINGS SECTION -->
+      <div class="lg:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
+
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+          Rate this Recipe
+        </h2>
+
+        <p class="text-gray-500 mb-5">
+          Share your experience with this recipe.
+        </p>
+
+        <div class="flex items-center gap-2 mb-3">
+          <button
+            *ngFor="let star of [1, 2, 3, 4, 5]"
+            type="button"
+            (click)="submitRating(star)"
+            [disabled]="!authService.isLoggedIn() || submittingRating"
+            class="text-3xl transition"
+            [class.text-yellow-400]="star <= userRating"
+            [class.text-gray-300]="star > userRating"
+            [class.cursor-pointer]="authService.isLoggedIn()"
+            [class.cursor-not-allowed]="!authService.isLoggedIn()"
+          >
+            ★
+          </button>
+        </div>
+
+        <p class="text-gray-500 text-sm">
+          Average rating: <strong>{{ rating | number:'1.1-1' }}/5</strong>
+          ({{ ratingCount }} ratings)
+        </p>
+
+        @if (!authService.isLoggedIn()) {
+          <p class="text-sm text-orange-600 mt-3">
+            Please <a routerLink="/login" class="font-semibold underline">login</a>
+            to rate this recipe.
+          </p>
+        } @else {
+          <p class="text-sm text-gray-500 mt-3">
+            Your rating: {{ userRating || 'Not rated yet' }}
+          </p>
+        }
+
+      </div>
+
+
+      <!-- COMMENTS SECTION -->
+      <div class="lg:col-span-3 bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100">
+
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">
+          Comments & Discussion
+        </h2>
+
+        <p class="text-gray-500 mb-6">
+          Ask questions, share feedback, or discuss this recipe.
+        </p>
+
+        <!-- ADD COMMENT -->
+        @if (authService.isLoggedIn()) {
+
+          <div class="mb-8">
+            <textarea
+              [(ngModel)]="commentText"
+              rows="3"
+              placeholder="Write your comment..."
+              class="w-full border border-gray-200 rounded-xl p-4 outline-none focus:border-orange-400 resize-none"
+            ></textarea>
+
+            <div class="flex justify-end gap-3 mt-3">
+
+              @if (replyToId) {
+                <button
+                  type="button"
+                  (click)="cancelReply()"
+                  class="px-5 py-2 rounded-full border border-gray-300 text-gray-600"
+                >
+                  Cancel Reply
+                </button>
+              }
+
+              <button
+                type="button"
+                (click)="addComment(replyToId || undefined)"
+                [disabled]="submittingComment || !commentText.trim()"
+                class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white px-6 py-2 rounded-full font-semibold"
+              >
+                {{ submittingComment ? 'Posting...' : (replyToId ? 'Post Reply' : 'Post Comment') }}
+              </button>
+
+            </div>
+          </div>
+
+        } @else {
+
+          <div class="bg-orange-50 rounded-xl p-5 mb-8">
+            <p class="text-gray-700">
+              Please
+              <a routerLink="/login" class="text-orange-600 font-semibold underline">login</a>
+              to join the discussion.
+            </p>
+          </div>
+
+        }
+
+
+        <!-- COMMENTS LIST -->
+        <div class="space-y-6">
+
+          @for (comment of comments; track comment._id) {
+
+            @if (!comment.isHidden) {
+
+              <div class="border-b border-gray-100 pb-6">
+
+                <div class="flex justify-between items-start gap-4">
+
+                  <div>
+                    <p class="font-semibold text-gray-900">
+                      {{ getCommentAuthor(comment) }}
+                    </p>
+
+                    <p class="text-xs text-gray-400 mt-1">
+                      {{ comment.createdAt | date:'medium' }}
+                    </p>
+                  </div>
+
+                  @if (isOwnComment(comment) || authService.hasRole(['ADMIN'])) {
+                    <div class="flex gap-3 text-sm">
+
+                      @if (isOwnComment(comment)) {
+                        <button
+                          type="button"
+                          (click)="startEdit(comment)"
+                          class="text-blue-600 hover:underline"
+                        >
+                          Edit
+                        </button>
+                      }
+
+                      <button
+                        type="button"
+                        (click)="deleteComment(comment._id)"
+                        class="text-red-500 hover:underline"
+                      >
+                        Delete
+                      </button>
+
+                    </div>
+                  }
+
+                </div>
+
+
+                @if (editingCommentId === comment._id) {
+
+                  <textarea
+                    [(ngModel)]="editText"
+                    rows="2"
+                    class="w-full border border-gray-200 rounded-xl p-3 mt-3 outline-none focus:border-orange-400"
+                  ></textarea>
+
+                  <div class="flex gap-3 mt-2">
+                    <button
+                      type="button"
+                      (click)="saveEdit(comment._id)"
+                      class="text-orange-600 font-semibold text-sm"
+                    >
+                      Save
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="cancelEdit()"
+                      class="text-gray-500 text-sm"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+
+                } @else {
+
+                  <p class="text-gray-700 mt-3 leading-7">
+                    {{ comment.text }}
+                  </p>
+
+                }
+
+
+                @if (authService.isLoggedIn()) {
+                  <button
+                    type="button"
+                    (click)="startReply(comment._id)"
+                    class="text-orange-600 text-sm font-semibold mt-3 hover:underline"
+                  >
+                    Reply
+                  </button>
+                }
+
+
+                <!-- REPLIES -->
+                @if (comment.replies?.length) {
+
+                  <div class="ml-5 md:ml-10 mt-5 space-y-5 border-l-2 border-orange-100 pl-4">
+
+                    @for (reply of comment.replies; track reply._id) {
+
+                      @if (!reply.isHidden) {
+
+                        <div>
+
+                          <div class="flex justify-between items-start gap-3">
+
+                            <div>
+                              <p class="font-semibold text-gray-900 text-sm">
+                                {{ getCommentAuthor(reply) }}
+                              </p>
+
+                              <p class="text-xs text-gray-400 mt-1">
+                                {{ reply.createdAt | date:'medium' }}
+                              </p>
+                            </div>
+
+                            @if (isOwnComment(reply) || authService.hasRole(['ADMIN'])) {
+                              <div class="flex gap-3 text-sm">
+
+                                @if (isOwnComment(reply)) {
+                                  <button
+                                    type="button"
+                                    (click)="startEdit(reply)"
+                                    class="text-blue-600 hover:underline"
+                                  >
+                                    Edit
+                                  </button>
+                                }
+
+                                <button
+                                  type="button"
+                                  (click)="deleteComment(reply._id)"
+                                  class="text-red-500 hover:underline"
+                                >
+                                  Delete
+                                </button>
+
+                              </div>
+                            }
+
+                          </div>
+
+                          @if (editingCommentId === reply._id) {
+
+                            <textarea
+                              [(ngModel)]="editText"
+                              rows="2"
+                              class="w-full border border-gray-200 rounded-xl p-3 mt-3 outline-none focus:border-orange-400"
+                            ></textarea>
+
+                            <div class="flex gap-3 mt-2">
+                              <button
+                                type="button"
+                                (click)="saveEdit(reply._id)"
+                                class="text-orange-600 font-semibold text-sm"
+                              >
+                                Save
+                              </button>
+
+                              <button
+                                type="button"
+                                (click)="cancelEdit()"
+                                class="text-gray-500 text-sm"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+
+                          } @else {
+
+                            <p class="text-gray-700 text-sm mt-2 leading-6">
+                              {{ reply.text }}
+                            </p>
+
+                          }
+
+                        </div>
+
+                      }
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          } @empty {
+
+            <p class="text-gray-500 text-center py-8">
+              No comments yet. Be the first to share your thoughts!
+            </p>
+
+          }
+
+        </div>
+
+      </div>
+
 
     </div>
 

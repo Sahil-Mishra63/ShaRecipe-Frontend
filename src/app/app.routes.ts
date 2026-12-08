@@ -13,6 +13,7 @@ import { AdminDashboardComponent } from './features/admin-dashboard/admin-dashbo
 import { CreatorDashboardComponent } from './features/creator-dashboard/creator-dashboard.component';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+import { CreatorDraftsComponent } from './features/creator-drafts/creator-drafts.component';
 
 export const routes: Routes = [
     {
@@ -77,6 +78,22 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: {
             roles: ['ADMIN']
+        }
+    },
+    {
+        path: 'edit-recipe/:id',
+        component: CreateRecipeComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['RECIPE_CREATOR']
+        }
+    },
+        {
+        path: 'creator/drafts',
+        component: CreatorDraftsComponent,
+        canActivate: [authGuard, roleGuard],
+        data: {
+            roles: ['RECIPE_CREATOR']
         }
     },
     {

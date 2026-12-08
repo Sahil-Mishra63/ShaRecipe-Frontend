@@ -11,13 +11,14 @@ export interface Nutrition{
 }
 
 export interface Recipe{
-    id: number;
+    id: string;
     name: string;
     image: string;
     category: string;
     cookingTime: number;
     difficulty: 'easy' | 'medium' | 'hard';
     rating: number;
+    ratingCount?: number;
     description: string;
     servings: number;
     ingredients: Ingredient[];
@@ -29,4 +30,39 @@ export interface Recipe{
     dietaryTags?: string[];
     preparationTime?: number;
     status?: 'Draft' | 'Published';
+
+    createdBy?: string | {
+        _id: string;
+        name: string;
+        email?: string;
+        profileImage?: string;
+    };
+    createdAt?: string;
+    updatedAt?: string;
+
 }
+
+
+
+// export interface Recipe {
+//   id: string;
+//   _id?: string;
+//   name: string;
+//   image: string;
+//   category: string;
+//   cuisine?: string;
+//   cookingTime: number;
+//   preparationTime?: number;
+//   difficulty: string;
+//   rating: number;
+//   ratingCount?: number;
+//   description: string;
+//   servings: number;
+//   ingredients: Ingredient[];
+//   instructions: string[];
+//   nutrition: Nutrition;
+//   dietaryTags?: string[];
+//   keywords?: string[];
+//   status?: 'Draft' | 'Published';
+//   createdBy?: string;
+// }

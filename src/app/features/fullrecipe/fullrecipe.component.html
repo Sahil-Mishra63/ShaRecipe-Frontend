@@ -1,4 +1,4 @@
-
+<app-navbar></app-navbar>
 <section class="min-h-screen bg-[#FAF8F5] px-6 md:px-12 lg:px-20 py-16">
 
   <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10">
@@ -129,24 +129,63 @@
 
   </div>
 
+  
+  <!-- Loading State -->
   <div
-    *ngIf="filteredRecipes.length > 0"
+    *ngIf="isLoading"
+    class="text-center py-20"
+  >
+    <div class="w-12 h-12 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin mx-auto mb-5"></div>
+
+    <h3 class="text-xl font-bold text-gray-900">
+      Preparing something delicious...
+    </h3>
+
+    <p class="text-gray-500 mt-2">
+      Loading recipes for you.
+    </p>
+  </div>
+
+  <!-- Error State -->
+  <div
+    *ngIf="!isLoading && errorMessage"
+    class="text-center py-16 bg-white rounded-3xl border border-gray-100"
+  >
+    <div class="text-5xl mb-5">⚠️</div>
+
+    <h3 class="text-2xl font-bold text-gray-900">
+      Something went wrong
+    </h3>
+
+    <p class="text-gray-500 mt-3">
+      {{ errorMessage }}
+    </p>
+
+     <button
+      type="button"
+      (click)="retryLoading()"
+      class="mt-7 bg-orange-500 text-white px-7 py-3 rounded-full font-semibold hover:bg-orange-600 transition"
+    >
+      Try Again
+    </button>
+  </div>
+
+  <!-- Recipe Grid -->
+  <div
+    *ngIf="!isLoading && !errorMessage && filteredRecipes.length > 0"
     class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
   >
-
     <app-recipe-card
       *ngFor="let recipe of filteredRecipes"
       [recipe]="recipe"
     ></app-recipe-card>
-
   </div>
 
-
+  <!-- Empty State -->
   <div
-    *ngIf="filteredRecipes.length === 0"
+    *ngIf="!isLoading && !errorMessage && filteredRecipes.length === 0"
     class="text-center py-20 bg-white rounded-3xl border border-gray-100"
   >
-
     <div class="text-5xl mb-5">
       🍳
     </div>
@@ -165,7 +204,7 @@
     >
       Clear All Filters
     </button>
-
   </div>
+
 
 </section>
