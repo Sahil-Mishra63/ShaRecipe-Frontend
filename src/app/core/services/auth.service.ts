@@ -118,4 +118,26 @@ export class AuthService {
     }
   }
 
+  updateStoredUser(name: string, profileImage?: string): void {
+      const currentUser = this.getCurrentUser();
+
+      if (!currentUser) {
+          return;
+      }
+
+      const updatedUser: AuthUser = {
+          ...currentUser,
+          name,
+          ...(profileImage !== undefined ? { profileImage } : {})
+      };
+
+      sessionStorage.setItem(
+          this.USER_KEY,
+          JSON.stringify(updatedUser)
+      );
+
+      this.currentUserSubject.next(updatedUser);
+  }
+  
+
 }

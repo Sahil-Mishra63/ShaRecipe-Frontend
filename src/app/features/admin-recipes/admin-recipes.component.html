@@ -1,0 +1,177 @@
+
+<div class="recipes-page">
+
+  <header class="page-header">
+    <div>
+      <p class="breadcrumb">Admin / Recipes</p>
+      <h1>Manage Recipes</h1>
+      <p class="subtitle">
+        View and manage recipes shared across SHARECIPE.
+      </p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadRecipes()">
+      Refresh
+    </button>
+  </header>
+
+  <!-- Summary -->
+  <section class="summary-grid">
+    <div class="summary-card">
+      <p>Total Recipes</p>
+      <h2>{{ recipes.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Published</p>
+      <h2>{{ publishedCount }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Drafts</p>
+      <h2>{{ draftCount }}</h2>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="filter-section">
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search recipes by name, cuisine or category..."
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+
+    <select [(ngModel)]="selectedCategory">
+      <option value="">All Categories</option>
+      <option value="Breakfast">Breakfast</option>
+      <option value="Lunch">Lunch</option>
+      <option value="Dinner">Dinner</option>
+      <option value="Snacks">Snacks</option>
+      <option value="Desserts">Desserts</option>
+      <option value="Beverages">Beverages</option>
+    </select>
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="">All Statuses</option>
+      <option value="Published">Published</option>
+      <option value="Draft">Draft</option>
+    </select>
+
+  </section>
+
+  <div class="success-message" *ngIf="actionMessage">
+    {{ actionMessage }}
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button (click)="loadRecipes()">Try again</button>
+  </div>
+
+  <!-- Recipes Table -->
+  <section class="table-container">
+
+    <div class="table-heading">
+      <div>
+        <h2>All Recipes</h2>
+        <p>Manage recipes created by platform members.</p>
+      </div>
+
+      <span>{{ filteredRecipes.length }} recipes</span>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      Loading recipes...
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="!loading && !errorMessage && filteredRecipes.length === 0"
+    >
+      <h3>No recipes found</h3>
+      <p>Try adjusting your search or filters.</p>
+    </div>
+
+    <div
+      class="table-scroll"
+      *ngIf="!loading && filteredRecipes.length > 0"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>Recipe</th>
+            <th>Category</th>
+            <th>Cuisine</th>
+            <th>Creator</th>
+            <th>Cooking Time</th>
+            <th>Status</th>
+            <th>Added On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let recipe of filteredRecipes">
+
+            <td>
+              <div class="recipe-info">
+                <img
+                  *ngIf="recipe.image"
+                  [src]="recipe.image"
+                  [alt]="recipe.name"
+                  class="recipe-image"
+                />
+
+                <div
+                  *ngIf="!recipe.image"
+                  class="recipe-placeholder"
+                >
+                  No image
+                </div>
+
+                <span class="recipe-name">{{ recipe.name }}</span>
+              </div>
+            </td>
+
+            <td>{{ recipe.category || '—' }}</td>
+            <td>{{ recipe.cuisine || '—' }}</td>
+            <td>{{ getCreatorName(recipe) }}</td>
+
+            <td>
+              {{ recipe.cookingTime ? recipe.cookingTime + ' min' : '—' }}
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'published-status': recipe.status === 'Published',
+                  'draft-status': recipe.status === 'Draft'
+                }"
+              >
+                {{ recipe.status || 'Unknown' }}
+              </span>
+            </td>
+
+            <td>{{ formatDate(recipe.createdAt) }}</td>
+
+            <td>
+              <button
+                class="delete-btn"
+                (click)="deleteRecipe(recipe)"
+              >
+                Delete
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>

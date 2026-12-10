@@ -1,0 +1,210 @@
+
+<div class="users-page">
+
+  <!-- Header -->
+  <header class="page-header">
+    <div>
+      <p class="breadcrumb">Admin / Users</p>
+      <h1>Manage Users</h1>
+      <p class="subtitle">View and manage registered SHARECIPE members.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadUsers()">
+      Refresh
+    </button>
+  </header>
+
+  <!-- Summary -->
+  <section class="summary-card">
+    <div>
+      <p>Total Registered Users</p>
+      <h2>{{ totalUsers }}</h2>
+    </div>
+    <span>All accounts</span>
+  </section>
+
+  <!-- Filters -->
+  <section class="filter-section">
+
+    <div class="search-box">
+      <input
+        type="text"
+        placeholder="Search by name or email..."
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="searchUsers()"
+      />
+
+      <button (click)="searchUsers()">Search</button>
+    </div>
+
+    <select
+      [(ngModel)]="selectedRole"
+      (change)="filterByRole()"
+    >
+      <option value="">All Roles</option>
+      <option value="USER">Normal User</option>
+      <option value="RECIPE_CREATOR">Recipe Creator</option>
+      <option value="ADMIN">Admin</option>
+    </select>
+
+  </section>
+
+  <div class="success-message" *ngIf="actionMessage">
+    {{ actionMessage }}
+  </div>
+
+  <div class="error-message" *ngIf="actionError">
+    {{ actionError }}
+  </div>
+
+  <!-- Error -->
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button (click)="loadUsers()">Try again</button>
+  </div>
+
+  <!-- Users Table -->
+  <section class="table-container">
+
+    <div class="table-heading">
+      <div>
+        <h2>Registered Members</h2>
+        <p>Information about all platform accounts.</p>
+      </div>
+
+      <span>{{ totalUsers }} members</span>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+      Loading users...
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && !errorMessage && users.length === 0">
+      <h3>No users found</h3>
+      <p>Try changing your search or filter.</p>
+    </div>
+
+    <div class="table-scroll" *ngIf="!loading && users.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Email Address</th>
+            <th>Account Role</th>
+            <th>Joined Date</th>
+            <th>Account Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let user of users">
+
+            <td>
+              <div class="member-info">
+
+                <img
+                  *ngIf="user.profileImage"
+                  [src]="user.profileImage"
+                  [alt]="user.name"
+                  class="profile-image"
+                />
+
+                <div
+                  *ngIf="!user.profileImage"
+                  class="profile-initials"
+                >
+                  {{ getInitials(user.name) }}
+                </div>
+
+                <span class="member-name">{{ user.name }}</span>
+              </div>
+            </td>
+
+            <td class="email-cell">{{ user.email }}</td>
+
+            <td>
+              <span
+                class="role-badge"
+                [ngClass]="{
+                  'admin-role': user.role === 'ADMIN',
+                  'creator-role': user.role === 'RECIPE_CREATOR',
+                  'user-role': user.role === 'USER'
+                }"
+              >
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+
+            <td class="date-cell">
+              {{ formatDate(user.createdAt) }}
+            </td>
+
+            <td>
+                <span
+                    class="status-badge"
+                    [ngClass]="user.isBlocked ? 'blocked-status' : 'active-status'"
+                >
+                    {{ user.isBlocked ? 'Blocked' : 'Active' }}
+                </span>
+                </td>
+
+                <td>
+                <button
+                    *ngIf="user.role !== 'ADMIN'"
+                    class="status-action-btn"
+                    [ngClass]="user.isBlocked ? 'unblock-btn' : 'block-btn'"
+                    [disabled]="processingUserId === user._id"
+                    (click)="toggleUserStatus(user)"
+                >
+                    {{
+                    processingUserId === user._id
+                        ? 'Processing...'
+                        : user.isBlocked
+                        ? 'Unblock'
+                        : 'Block'
+                    }}
+                </button>
+
+                <span *ngIf="user.role === 'ADMIN'" class="protected-label">
+                    Protected
+                </span>
+                </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div
+      class="pagination"
+      *ngIf="!loading && totalPages > 1"
+    >
+
+      <p>
+        Page {{ currentPage }} of {{ totalPages }}
+      </p>
+
+      <div class="pagination-buttons">
+        <button
+          (click)="changePage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          Previous
+        </button>
+
+        <button
+          (click)="changePage(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          Next
+        </button>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>

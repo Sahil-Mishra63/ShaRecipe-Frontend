@@ -1,0 +1,306 @@
+
+<div class="admin-comments-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">ADMINISTRATION</p>
+      <h1>Manage Comments</h1>
+      <p class="page-description">
+        Review and manage comments and replies shared by your community.
+      </p>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="loadComments()"
+      [disabled]="loading">
+      <span class="refresh-icon">↻</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage) {
+    <div class="alert success-alert">
+      {{ successMessage }}
+      <button (click)="successMessage = ''">×</button>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert error-alert">
+      {{ errorMessage }}
+      <button (click)="errorMessage = ''">×</button>
+    </div>
+  }
+
+  <!-- Summary Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-label">Total Comments</div>
+      <div class="summary-value">{{ totalComments }}</div>
+      <div class="summary-note">Across all recipes</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">Visible on This Page</div>
+      <div class="summary-value">{{ visibleCount }}</div>
+      <div class="summary-note">Currently visible</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-label">Hidden on This Page</div>
+      <div class="summary-value">{{ hiddenCount }}</div>
+      <div class="summary-note">Moderated comments</div>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="content-card">
+
+    <div class="toolbar">
+
+      <div class="filter-tabs">
+        <button
+          [class.active]="selectedStatus === ''"
+          (click)="filterComments('')">
+          All
+        </button>
+
+        <button
+          [class.active]="selectedStatus === 'visible'"
+          (click)="filterComments('visible')">
+          Visible
+        </button>
+
+        <button
+          [class.active]="selectedStatus === 'hidden'"
+          (click)="filterComments('hidden')">
+          Hidden
+        </button>
+      </div>
+
+      <form class="search-form" (ngSubmit)="searchComments()">
+        <input
+          type="text"
+          name="search"
+          [(ngModel)]="searchTerm"
+          placeholder="Search comment text..."
+        />
+
+        <button type="submit">Search</button>
+      </form>
+
+    </div>
+
+    <!-- Loading State -->
+    @if (loading) {
+
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading comments...</p>
+      </div>
+
+    } @else if (comments.length > 0) {
+
+      <!-- Comments Table -->
+      <div class="table-wrapper">
+        <table>
+
+          <thead>
+            <tr>
+              <th>COMMENT</th>
+              <th>AUTHOR</th>
+              <th>RECIPE</th>
+              <th>TYPE</th>
+              <th>DATE</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (comment of comments; track comment._id) {
+
+              <tr>
+
+                <!-- Comment -->
+                <td class="comment-cell">
+                  <p class="comment-text">
+                    {{ comment.text }}
+                  </p>
+                </td>
+
+                <!-- Author -->
+                <td>
+                  <div class="author-info">
+
+                    @if (comment.userId) {
+
+                      @if (comment.userId.profileImage) {
+                        <img
+                          [src]="comment.userId.profileImage"
+                          alt="Author"
+                          class="author-avatar"
+                        />
+                      } @else {
+                        <div class="author-avatar avatar-placeholder">
+                          {{ comment.userId.name.charAt(0).toUpperCase() }}
+                        </div>
+                      }
+
+                      <div class="author-details">
+                        <span class="author-name">
+                          {{ comment.userId.name }}
+                        </span>
+
+                        <span class="author-email">
+                          {{ comment.userId.email }}
+                        </span>
+                      </div>
+
+                    } @else {
+
+                      <div class="author-avatar avatar-placeholder">
+                        ?
+                      </div>
+
+                      <div class="author-details">
+                        <span class="author-name">Unknown User</span>
+                        <span class="author-email">User unavailable</span>
+                      </div>
+
+                    }
+
+                  </div>
+                </td>
+
+                <!-- Recipe -->
+                <td>
+                  <span class="recipe-name">
+                    {{ getRecipeName(comment) }}
+                  </span>
+                </td>
+
+                <!-- Comment Type -->
+                <td>
+                  <span class="type-label">
+                    {{ getCommentType(comment) }}
+                  </span>
+                </td>
+
+                <!-- Date -->
+                <td class="date-cell">
+                  {{ comment.createdAt | date:'dd MMM yyyy' }}
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.hidden-status]="comment.isHidden"
+                    [class.visible-status]="!comment.isHidden">
+                    {{ comment.isHidden ? 'Hidden' : 'Visible' }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="moderate-button"
+                      [class.restore-button]="comment.isHidden"
+                      [disabled]="actionLoading"
+                      (click)="moderateComment(comment)">
+                      {{ comment.isHidden ? 'Restore' : 'Hide' }}
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      [disabled]="actionLoading"
+                      (click)="deleteComment(comment)">
+                      Delete
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+
+        <p class="pagination-info">
+          Showing {{ (currentPage - 1) * limit + 1 }}
+          -
+          {{ (currentPage - 1) * limit + comments.length }}
+          of {{ totalComments }} comments
+        </p>
+
+        <div class="pagination-controls">
+
+          <button
+            class="page-button"
+            [disabled]="currentPage === 1 || loading"
+            (click)="changePage(currentPage - 1)">
+            Previous
+          </button>
+
+          @for (page of pageNumbers; track page) {
+            <button
+              class="page-number"
+              [class.current-page]="currentPage === page"
+              [disabled]="loading"
+              (click)="changePage(page)">
+              {{ page }}
+            </button>
+          }
+
+          <button
+            class="page-button"
+            [disabled]="currentPage === totalPages || totalPages === 0 || loading"
+            (click)="changePage(currentPage + 1)">
+            Next
+          </button>
+
+        </div>
+      </div>
+
+    } @else {
+
+      <!-- Empty State -->
+      <div class="empty-state">
+
+        <div class="empty-icon">—</div>
+
+        <h3>No comments found</h3>
+
+        <p>
+          There are no comments matching your current search or filter.
+        </p>
+
+        @if (searchTerm || selectedStatus) {
+          <button
+            class="clear-button"
+            (click)="searchTerm = ''; filterComments('')">
+            Clear filters
+          </button>
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+</div>

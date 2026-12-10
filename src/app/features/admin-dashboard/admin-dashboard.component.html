@@ -1,6 +1,401 @@
-<div class="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-6">
-  <div class="text-center bg-white p-12 rounded-3xl shadow-sm">
-    <h1 class="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-    <p class="text-gray-500 mt-3">SHARECIPE admin panel is coming soon.</p>
-  </div>
+
+<div class="admin-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+
+    <a routerLink="/admin/dashboard" class="brand">
+      <div class="brand-details">
+        <h2>SHARECIPE</h2>
+        <span>ADMINISTRATION</span>
+      </div>
+    </a>
+
+    <div class="sidebar-label">MENU</div>
+
+    <nav class="sidebar-nav">
+
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        Overview
+      </a>
+
+      <a class="nav-item sidebar-link cursor-pointer" routerLink="/admin/users" routerLinkActive="active">
+        Manage Users
+      </a>
+
+      <a class="nav-item sidebar-link" routerLink="/admin/recipes" routerLinkActive="active">
+        Manage Recipes
+      </a>
+
+      <a routerLink="/admin/comments" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+        Manage Comments
+      </a>
+
+      <!-- <div class="nav-item disabled">
+        <span>Ratings</span>
+        <small>SOON</small>
+      </div> -->
+
+    </nav>
+
+    <!-- SIDEBAR BOTTOM -->
+    <div class="sidebar-bottom">
+
+      <div class="admin-profile">
+        <div class="admin-avatar">A</div>
+
+        <div class="admin-info">
+          <strong>Administrator</strong>
+          <span>Super Admin</span>
+        </div>
+      </div>
+
+      <a routerLink="/" class="back-to-site">
+        Back to Website
+      </a>
+
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN AREA -->
+  <main class="admin-main">
+
+    <!-- TOP HEADER -->
+    <header class="admin-topbar">
+
+      <div class="topbar-heading">
+
+        <div class="breadcrumb">
+          SHARECIPE <span>/</span> Overview
+        </div>
+
+        <h1>Dashboard Overview</h1>
+
+        <p>Manage your platform and monitor community activity.</p>
+
+      </div>
+
+      <div class="topbar-actions">
+
+        <span class="admin-status">
+          System Active
+        </span>
+
+        <button
+          class="refresh-button"
+          (click)="loadDashboard()"
+          [disabled]="loading"
+        >
+          <span [class.spinning]="loading">&#8635;</span>
+          Refresh
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- DASHBOARD CONTENT -->
+    <section class="dashboard-content">
+
+      <!-- WELCOME -->
+      <div class="welcome-section">
+
+        <div>
+          <p class="eyebrow">ADMINISTRATOR</p>
+
+          <h2>Welcome back, Admin.</h2>
+
+          <p>
+            Here's a summary of your SHARECIPE platform.
+            Stay informed about your community and its activity.
+          </p>
+        </div>
+
+      </div>
+
+
+      <!-- LOADING -->
+      <div *ngIf="loading" class="loading-state">
+        <div class="loader"></div>
+        <p>Loading dashboard statistics...</p>
+      </div>
+
+
+      <!-- ERROR -->
+      <div *ngIf="!loading && errorMessage" class="error-state">
+
+        <div>
+          <strong>Unable to load dashboard</strong>
+          <p>{{ errorMessage }}</p>
+        </div>
+
+        <button (click)="loadDashboard()">
+          Try Again
+        </button>
+
+      </div>
+
+
+      <!-- DASHBOARD DATA -->
+      <ng-container *ngIf="!loading && !errorMessage">
+
+
+        <!-- PRIMARY STATISTICS -->
+        <section class="statistics-section">
+
+          <div class="section-heading">
+
+            <div>
+              <h3>Platform Overview</h3>
+              <p>Key statistics from across your platform.</p>
+            </div>
+
+            <span class="live-label">Live Statistics</span>
+
+          </div>
+
+
+          <div class="stats-grid">
+
+            <div class="stat-card">
+              <span class="stat-caption">TOTAL USERS</span>
+
+              <h2>{{ stats.totalUsers | number }}</h2>
+
+              <p>Total registered members</p>
+
+              <div class="stat-footer">
+                {{ stats.normalUsers | number }} regular users
+              </div>
+            </div>
+
+
+            <div class="stat-card">
+              <span class="stat-caption">RECIPE CREATORS</span>
+
+              <h2>{{ stats.recipeCreators | number }}</h2>
+
+              <p>Registered recipe contributors</p>
+
+              <div class="stat-footer">
+                Community contributors
+              </div>
+            </div>
+
+
+            <div class="stat-card">
+              <span class="stat-caption">TOTAL RECIPES</span>
+
+              <h2>{{ stats.totalRecipes | number }}</h2>
+
+              <p>Recipes on the platform</p>
+
+              <div class="stat-footer">
+                {{ stats.publishedRecipes }} published
+              </div>
+            </div>
+
+
+            <div class="stat-card">
+              <span class="stat-caption">TOTAL COMMENTS</span>
+
+              <h2>{{ stats.totalComments | number }}</h2>
+
+              <p>Community discussions</p>
+
+              <div class="stat-footer">
+                {{ stats.totalRatings }} ratings received
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- ADDITIONAL STATISTICS -->
+        <section class="secondary-section">
+
+          <div class="section-heading">
+
+            <div>
+              <h3>Content Summary</h3>
+              <p>A breakdown of your recipe activity.</p>
+            </div>
+
+          </div>
+
+
+          <div class="secondary-stats">
+
+            <div class="secondary-card">
+              <div class="secondary-info">
+                <span>Published Recipes</span>
+                <strong>{{ stats.publishedRecipes | number }}</strong>
+              </div>
+            </div>
+
+
+            <div class="secondary-card">
+              <div class="secondary-info">
+                <span>Draft Recipes</span>
+                <strong>{{ stats.draftRecipes | number }}</strong>
+              </div>
+            </div>
+
+
+            <div class="secondary-card">
+              <div class="secondary-info">
+                <span>Total Ratings</span>
+                <strong>{{ stats.totalRatings | number }}</strong>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+
+        <!-- RECENT MEMBERS -->
+        <section class="recent-users-section">
+
+          <div class="section-heading">
+
+            <div>
+              <h3>Recently Joined Members</h3>
+              <p>Latest registrations on SHARECIPE.</p>
+            </div>
+
+            <span class="member-count">
+              {{ recentUsers.length }} members
+            </span>
+
+          </div>
+
+
+          <div class="table-wrapper">
+
+            <table *ngIf="recentUsers.length > 0; else noUsers">
+
+              <thead>
+                <tr>
+                  <th>MEMBER</th>
+                  <th>EMAIL ADDRESS</th>
+                  <th>ROLE</th>
+                  <th>JOINED DATE</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+
+
+              <tbody>
+
+                <tr *ngFor="let user of recentUsers">
+
+                  <td>
+                    <div class="member-cell">
+
+                      <img
+                        *ngIf="user.profileImage"
+                        [src]="user.profileImage"
+                        [alt]="user.name"
+                        class="member-avatar"
+                      >
+
+                      <div
+                        *ngIf="!user.profileImage"
+                        class="member-avatar initials"
+                      >
+                        {{ getInitials(user.name) }}
+                      </div>
+
+                      <strong>{{ user.name }}</strong>
+
+                    </div>
+                  </td>
+
+
+                  <td class="email-cell">
+                    {{ user.email }}
+                  </td>
+
+
+                  <td>
+                    <span
+                      class="role-badge"
+                      [ngClass]="{
+                        'role-admin': user.role === 'ADMIN',
+                        'role-creator': user.role === 'RECIPE_CREATOR',
+                        'role-user': user.role === 'USER'
+                      }"
+                    >
+                      {{ getRoleLabel(user.role) }}
+                    </span>
+                  </td>
+
+
+                  <td class="date-cell">
+                    {{ formatDate(user.createdAt) }}
+                  </td>
+
+
+                  <td>
+                    <span class="active-status">
+                      Registered
+                    </span>
+                  </td>
+
+                </tr>
+
+              </tbody>
+
+            </table>
+
+
+            <!-- EMPTY STATE -->
+            <ng-template #noUsers>
+
+              <div class="empty-users">
+
+                <h4>No members found</h4>
+
+                <p>
+                  New registrations will appear here.
+                </p>
+
+              </div>
+
+            </ng-template>
+
+          </div>
+
+        </section>
+
+      </ng-container>
+
+
+      <!-- FOOTER -->
+      <footer class="admin-footer">
+
+        <span>
+          © {{ 2026 }} SHARECIPE. All rights reserved.
+        </span>
+
+        <span>
+          Administration Panel
+        </span>
+
+      </footer>
+
+    </section>
+
+  </main>
+
 </div>

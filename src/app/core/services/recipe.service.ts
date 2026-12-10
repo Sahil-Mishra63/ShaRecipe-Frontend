@@ -86,6 +86,10 @@ export class RecipeService {
     return this.http.get(`${this.API_URL}/my-recipes`);
     }
 
+    fetchAllRecipesForAdmin(): Observable<any> {
+    return this.http.get(`${this.API_URL}/admin/all`);
+    }
+
 
     updateRecipeApi(
     id: string,
