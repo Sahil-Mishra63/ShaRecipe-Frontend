@@ -73,7 +73,7 @@ export class RecipeService {
 
   recipe$ = this.recipesSubject.asObservable();
 
-  // User-specific bookmark state
+  // Tracks bookmark data separately for each logged in user.
   private activeBookmarkUserId: string | null = null;
 
   private bookmarkedIdsSubject = new BehaviorSubject<string[]>([]);
@@ -96,7 +96,7 @@ export class RecipeService {
    
     localStorage.removeItem('sharecipe-bookmarks');
 
-    
+     // Switch bookmark data whenever the authenticated user changes.
     this.authService.currentUser$.subscribe(user => {
 
       const userId = user?.id ?? null;
@@ -111,7 +111,7 @@ export class RecipeService {
   }
 
  
-
+// API operations for creating, retrieving, updating and deleting recipes.
   createRecipeApi(recipe: Partial<Recipe>): Observable<any> {
     return this.http.post(`${this.API_URL}`, recipe);
   }
@@ -144,7 +144,7 @@ export class RecipeService {
   }
 
   
-
+// Fetch published recipes, normalize their IDs and update the local recipe state.
   loadPublishedRecipes(): Observable<Recipe[]> {
     return this.fetchRecipes().pipe(
       map((response: RecipeApiResponse) => {
@@ -162,6 +162,7 @@ export class RecipeService {
     );
   }
 
+  // Restore previously cached recipes from local storage.
   private loadCachedRecipes(): Recipe[] {
     try {
       const cached = localStorage.getItem('sharecipe-recipes');
@@ -172,6 +173,7 @@ export class RecipeService {
     }
   }
 
+  // Save the latest recipe list locally for faster access.
   private saveCachedRecipes(recipes: Recipe[]): void {
     try {
       localStorage.setItem(
@@ -184,7 +186,7 @@ export class RecipeService {
   }
 
 
-
+  // Retrieve ratings and submit a user's rating for a recipe.
   getRecipeRatings(recipeId: string): Observable<RecipeRatingResponse> {
     return this.http.get<RecipeRatingResponse>(
       `${this.RATING_API_URL}/${recipeId}`
@@ -201,7 +203,7 @@ export class RecipeService {
     );
   }
 
-
+  // Retrieve comments and manage recipe discussions.
   getRecipeComments(recipeId: string): Observable<RecipeCommentsResponse> {
     return this.http.get<RecipeCommentsResponse>(
       `${this.COMMENT_API_URL}/${recipeId}`
@@ -239,7 +241,7 @@ export class RecipeService {
   }
 
 
-
+// Upload a recipe image using FormData.
   uploadRecipeImage(file: File): Observable<RecipeImageUploadResponse> {
     const formData = new FormData();
 
@@ -317,7 +319,7 @@ export class RecipeService {
   }
 
 
-
+  // Add a recipe to the current in memory recipe list.
   addRecipe(recipe: Recipe): void {
     const currentRecipes = this.recipesSubject.value;
 

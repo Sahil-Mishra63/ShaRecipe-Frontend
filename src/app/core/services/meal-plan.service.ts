@@ -31,6 +31,7 @@ export class MealPlanService {
     });
   }
 
+  // Retrieve the meal plan for a specific week.
   getWeeklyMealPlan(weekStartDate: string): Observable<MealPlanResponse> {
     return this.http.get<MealPlanResponse>(
       `${this.API_URL}/week`,
@@ -41,6 +42,7 @@ export class MealPlanService {
     );
   }
 
+  // Save or update the user's weekly meal plan.
   saveWeeklyMealPlan(
     payload: SaveMealPlanPayload
   ): Observable<SaveMealPlanResponse> {
@@ -53,6 +55,7 @@ export class MealPlanService {
     );
   }
 
+  // Delete the meal plan for the specified week.
   deleteWeeklyMealPlan(
     weekStartDate: string
   ): Observable<DeleteMealPlanResponse> {

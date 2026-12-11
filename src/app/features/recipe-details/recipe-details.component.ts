@@ -45,6 +45,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
     public authService: AuthService
   ) {}
 
+  // Reads the recipe ID from the route and loads its details, ratings, and comments.
   ngOnInit(): void {
     this.route.paramMap
       .pipe(takeUntil(this.destroy$))
@@ -63,6 +64,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Fetches recipe details using its ID.
   loadRecipe(id: string): void {
     this.loading = true;
     this.errorMessage = '';
@@ -99,6 +101,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Retrieves the ratings.
   loadRatings(recipeId: string): void {
     this.recipeService.getRecipeRatings(recipeId)
       .pipe(takeUntil(this.destroy$))
@@ -120,6 +123,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Submits the user's rating and refreshes the updated rating details.
   submitRating(value: number): void {
     if (!this.authService.isLoggedIn() || !this.recipe?.id) {
       return;
@@ -142,6 +146,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Fetches all comments and replies associated with the recipe.
   loadComments(recipeId: string): void {
     this.recipeService.getRecipeComments(recipeId)
       .pipe(takeUntil(this.destroy$))
@@ -153,6 +158,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Adds a new comment or a reply to an existing comment.
   addComment(parentComment?: string): void {
     if (!this.authService.isLoggedIn() || !this.recipe?.id) {
       return;
@@ -196,6 +202,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
     this.commentText = '';
   }
 
+  // Loads an existing comment into the edit field.
   startEdit(comment: RecipeComment): void {
     this.editingCommentId = comment._id;
     this.editText = comment.text;
@@ -206,6 +213,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
     this.editText = '';
   }
 
+  // Saves the edited comment and refreshes the comment list.
   saveEdit(commentId: string): void {
     const text = this.editText.trim();
 
@@ -226,6 +234,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+   // Deletes a comment after the user confirms the action.
   deleteComment(commentId: string): void {
     if (!confirm('Are you sure you want to delete this comment?')) {
       return;
@@ -243,6 +252,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Checks whether the comment belongs to the currently logged-in user.
   isOwnComment(comment: RecipeComment): boolean {
     const currentUser = this.authService.getCurrentUser();
 
@@ -257,6 +267,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
     return commentUserId === currentUser.id;
   }
 
+  // Returns the comment author's name, with a fallback for unavailable user data.
   getCommentAuthor(comment: RecipeComment): string {
     if (typeof comment.userId === 'string') {
       return 'User';
@@ -265,6 +276,7 @@ export class RecipeDetailsComponent implements OnInit, OnDestroy {
     return comment.userId?.name ?? 'User';
   }
 
+  // Cleans up subscriptions when leaving the recipe details page.
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();

@@ -22,6 +22,7 @@ export class CreatorDashboardComponent implements OnInit{
 
   constructor(private recipeService: RecipeService) {}
 
+  // Loads the creator's recipes when the dashboard initializes.
   ngOnInit(): void {
     this.loadMyRecipes();
   }
@@ -58,17 +59,19 @@ export class CreatorDashboardComponent implements OnInit{
     });
   }
 
-  // Dashboard statistics
+  // Returns the total number of recipes created by the user.
   get totalRecipes(): number {
     return this.recipes.length;
   }
 
+  // Counts recipes that are published.
   get publishedRecipes(): number {
     return this.recipes.filter(
       recipe => recipe.status === 'Published'
     ).length;
   }
 
+  // Counts recipes saved as drafts.
   get draftRecipes(): number {
     return this.recipes.filter(
       recipe => recipe.status === 'Draft'

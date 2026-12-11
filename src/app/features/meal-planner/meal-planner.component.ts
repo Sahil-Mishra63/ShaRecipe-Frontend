@@ -57,12 +57,14 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   selectedDayDate = '';
   selectedMealType: MealType | null = null;
 
+  // Initializes the current week, loads available recipes, and fetches the meal plan.
   ngOnInit(): void {
       this.initializeCurrentWeek();
       this.loadRecipes();
       this.loadWeeklyPlan();
   }
 
+  // Unsubscribes from active subscriptions when the component is destroyed.
   ngOnDestroy(): void {
       this.subscriptions.unsubscribe();
   }
@@ -75,6 +77,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     return `${year}-${month}-${day}`;
   }
 
+  // Calculates the Monday of the week containing the given date
   private getMonday(date: Date): Date {
     const monday = new Date(
       date.getFullYear(),
@@ -90,6 +93,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     return monday;
   }
 
+  // Calculates Sunday based on the week's Monday.
   private getSunday(monday: Date): Date {
     const sunday = new Date(monday);
 
@@ -98,12 +102,14 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     return sunday;
   }
 
+  // Sets the planner to the current week.
   private initializeCurrentWeek(): void {
     const monday = this.getMonday(new Date());
 
     this.setWeek(monday);
   }
 
+  // Updates the selected week and generates its seven-day structure.
   private setWeek(monday: Date): void {
     this.weekStartDate = this.getLocalDateString(monday);
 
@@ -148,6 +154,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Moves the planner back by one week.
   previousWeek(): void {
     const monday = new Date(`${this.weekStartDate}T12:00:00`);
 
@@ -156,6 +163,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     this.setWeek(monday);
   }
 
+  // Moves the planner forward by one week.
   nextWeek(): void {
     const monday = new Date(`${this.weekStartDate}T12:00:00`);
 
@@ -164,11 +172,12 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     this.setWeek(monday);
   }
 
+  // Returns the planner to the current week.
   goToCurrentWeek(): void {
     this.setWeek(this.getMonday(new Date()));
   }
 
-
+// Creates seven days with empty slots for each meal type.
   private generateEmptyWeek(): void {
     const monday = new Date(`${this.weekStartDate}T12:00:00`);
 
@@ -194,7 +203,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   }
 
  
-
+  // Loads published recipes into the recipe picker.
   private loadRecipes(): void {
     this.recipeService.loadPublishedRecipes();
 
@@ -211,6 +220,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   }
 
 
+  // Fetches the saved meal plan for the selected week.
   loadWeeklyPlan(): void {
     if (!this.weekStartDate) {
       return;
@@ -246,7 +256,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   }
 
  
-
+  // Finds a meal slot for the given day and meal type.
   getMealSlot(
     day: MealPlanDay,
     type: MealType
@@ -266,6 +276,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   }
 
 
+  // Opens the recipe picker for the selected day and meal.
   openRecipePicker(
     dayDate: string,
     mealType: MealType
@@ -284,6 +295,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     this.selectedMealType = null;
   }
 
+  // Adds a recipe to the selected meal while preventing duplicates.
   addRecipeToMeal(recipe: Recipe): void {
     if (!this.selectedMealType || !this.selectedDayDate) {
       return;
@@ -322,7 +334,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
   }
 
   
-
+  // Removes a recipe from the specified meal slot.
   removeRecipeFromMeal(
     dayDate: string,
     mealType: MealType,
@@ -362,7 +374,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     );
   }
 
-
+  // Prepares and saves the complete seven-day meal plan.
   saveMealPlan(): void {
     if (this.saving || this.days.length !== 7) {
       return;
@@ -413,7 +425,7 @@ export class MealPlannerComponent implements OnInit, OnDestroy {
     this.subscriptions.add(subscription);
   }
 
-
+  // Deletes the selected week's meal plan after user confirmation.
   deleteMealPlan(): void {
     if (this.saving) {
       return;

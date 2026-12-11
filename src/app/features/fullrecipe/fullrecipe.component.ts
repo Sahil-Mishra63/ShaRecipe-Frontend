@@ -48,6 +48,7 @@ export class FullrecipeComponent implements OnInit {
 
   constructor(public recipeService: RecipeService) {}
 
+  // Retries loading recipes when the initial request fails.
   retryLoading(): void {
     this.isLoading = true;
     this.errorMessage = '';
@@ -94,10 +95,12 @@ export class FullrecipeComponent implements OnInit {
       });
   }
 
+  // Updates the selected category used by the recipe filter.
   selectCategory(category: string): void {
     this.selectedCategory = category;
   }
 
+  // Filters recipes by category, search text, and matching ingredients.
   get filteredRecipes(): Recipe[] {
 
     const search = this.searchTerm.trim().toLowerCase();

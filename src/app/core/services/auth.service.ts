@@ -14,6 +14,7 @@ export class AuthService {
   private readonly TOKEN_KEY = 'sharecipe-token';
   private readonly USER_KEY = 'sharecipe-user';
 
+  // Maintains the current user's authentication state across the application.
   private currentUserSubject = new BehaviorSubject<AuthUser | null>(
     this.loadUser()
   );
@@ -25,6 +26,7 @@ export class AuthService {
     private router: Router
   ) {}
 
+  // Register a new user and save the returned authentication session.
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(
       `${this.API_URL}/register`,
@@ -43,6 +45,7 @@ export class AuthService {
     );
   }
 
+  // Store the JWT and user details after successful authentication.
   private saveSession(response: AuthResponse): void {
     sessionStorage.setItem(this.TOKEN_KEY, response.token);
 
@@ -86,11 +89,13 @@ export class AuthService {
     return !!this.getToken() && !!this.getCurrentUser();
   }
 
+  // Check whether the current user has one of the specified roles.
   hasRole(roles: UserRole[]): boolean {
     const role = this.getUserRole();
     return !!role && roles.includes(role);
   }
 
+   // Clear the current session and redirect the user to login.
   logout(): void {
     sessionStorage.removeItem(this.TOKEN_KEY);
     sessionStorage.removeItem(this.USER_KEY);
@@ -100,6 +105,7 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  // Redirect users to the appropriate dashboard based on their role.
   redirectByRole(role: UserRole): void {
     switch (role) {
       case 'USER':
@@ -119,6 +125,7 @@ export class AuthService {
     }
   }
 
+  // Update locally stored user details after a profile change.
   updateStoredUser(name: string, profileImage?: string): void {
       const currentUser = this.getCurrentUser();
 

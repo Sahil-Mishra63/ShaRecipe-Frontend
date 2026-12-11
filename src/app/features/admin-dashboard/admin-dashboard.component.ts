@@ -31,10 +31,12 @@ export class AdminDashboardComponent implements OnInit{
 
   constructor(private adminService: AdminService) {}
 
+  // Loads dashboard statistics when the component initializes.
   ngOnInit(): void {
     this.loadDashboard();
   }
 
+  // Fetches platform statistics and recently registered users.
   loadDashboard(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -60,6 +62,7 @@ export class AdminDashboardComponent implements OnInit{
     });
   }
 
+  // Converts role values into readable labels for the dashboard.
   getRoleLabel(role: string): string {
     switch (role) {
       case 'ADMIN':
@@ -82,6 +85,7 @@ export class AdminDashboardComponent implements OnInit{
       .join('');
   }
 
+  // Formats dates using the Indian date format.
   formatDate(date: string): string {
     return new Date(date).toLocaleDateString('en-IN', {
       day: '2-digit',

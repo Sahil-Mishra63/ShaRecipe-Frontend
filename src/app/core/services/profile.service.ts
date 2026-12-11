@@ -32,6 +32,7 @@ export class ProfileService {
         });
     }
 
+    // Retrieve the logged-in user's profile details.
     getMyProfile(): Observable<ProfileResponse> {
         return this.http.get<ProfileResponse>(
             `${this.API_URL}/me`,
@@ -39,6 +40,7 @@ export class ProfileService {
         );
     }
 
+    // Update the logged-in user's profile information.
     updateMyProfile(
         payload: UpdateProfilePayload
     ): Observable<UpdateProfileResponse> {
@@ -49,6 +51,7 @@ export class ProfileService {
         );
     }
 
+    // Upload a profile image using FormData.
     uploadProfileImage(file: File): Observable<UpdateProfileResponse>{
         const formData = new FormData();
 

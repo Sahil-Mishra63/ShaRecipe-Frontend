@@ -4,6 +4,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { UserRole } from '../models/auth.model';
 
+// Restrict route access based on the user's assigned role.
 export const roleGuard: CanActivateFn = (route) => {
 
   const authService = inject(AuthService);
@@ -19,7 +20,7 @@ export const roleGuard: CanActivateFn = (route) => {
     return true;
   }
 
-  // Redirect logged-in users to their own destination
+  // Redirect logged in users to their own destination
   const role = authService.getUserRole();
 
   switch (role) {

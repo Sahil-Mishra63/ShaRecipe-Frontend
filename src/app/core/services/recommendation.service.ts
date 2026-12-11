@@ -26,8 +26,8 @@ export class RecommendationService {
 
   private apiUrl = `${environment.apiUrl}/recommendations`;
 
+  // Fetch personalized recipe recommendations based on the user's preferences.
   getRecommendations(): Observable<RecommendationResponse> {
-    // Your existing auth interceptor should attach the JWT token.
     return this.http.get<RecommendationResponse>(this.apiUrl);
   }
 }

@@ -78,6 +78,7 @@ export class CreateRecipeComponent implements OnInit {
   imagePreview: string | null = null;
   selectedImage: File | null = null;
 
+  // Checks whether the page is creating a new recipe or editing an existing one.
   ngOnInit(): void {
     this.recipeId = this.route.snapshot.paramMap.get('id');
     this.editMode = !!this.recipeId;
@@ -91,6 +92,7 @@ export class CreateRecipeComponent implements OnInit {
     return index;
   }
 
+  // Loads the selected recipe and fills the form with its existing data.
   loadRecipeForEditing(id: string): void {
     this.isLoading = true;
 
@@ -143,6 +145,7 @@ export class CreateRecipeComponent implements OnInit {
     });
   }
 
+  // Validates the selected image and generates a preview before uploading.
   onImageSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -185,6 +188,7 @@ export class CreateRecipeComponent implements OnInit {
     reader.readAsDataURL(file);
   }
 
+  // Removes the selected image or clears the existing image.
   removeImage(): void {
     this.selectedImage = null;
     this.imagePreview = null;
@@ -211,6 +215,7 @@ export class CreateRecipeComponent implements OnInit {
     }
   }
 
+  // Adds or removes a dietary tag from the selected options.
   toggleDietaryTag(tag: string): void {
     const index = this.recipe.dietaryTags.indexOf(tag);
 
@@ -226,7 +231,7 @@ export class CreateRecipeComponent implements OnInit {
     this.submitRecipe(this.currentStatus);
   }
 
-  
+  // Validates the form, prepares recipe data, and handles image uploading.
   submitRecipe(status: 'Draft' | 'Published'): void {
 
     const validIngredients = this.ingredients.filter(
