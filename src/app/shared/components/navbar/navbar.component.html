@@ -1,104 +1,259 @@
 
-<div class="nav bg-[#738488] text-white flex top-0 left-0 w-full min-h-16 items-center justify-between px-4">
+<div class="nav bg-[#738488] text-white w-full min-h-16 relative z-50">
 
-    <div class="left">
-        <h1 class="font-[Oswald] text-xl cursor-pointer"
-            routerLink="/">
-            SHARECIPE
-        </h1>
+    <div class="flex items-center justify-between px-4 sm:px-6 lg:px-10 min-h-16">
+
+        <!-- Brand -->
+        <div class="left">
+            <h1
+                class="font-[Oswald] text-xl cursor-pointer"
+                routerLink="/">
+                SHARECIPE
+            </h1>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-center gap-5 xl:gap-6 font-[Merriweather] text-sm">
+
+            <a routerLink="/"
+               routerLinkActive="text-[#D0D8DA]"
+               [routerLinkActiveOptions]="{exact: true}"
+               class="hover:text-[#D0D8DA] transition cursor-pointer">
+                Home
+            </a>
+
+            <a routerLink="/recipes"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition cursor-pointer">
+                Recipes
+            </a>
+
+            <a routerLink="/shopping-list"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition">
+                Shopping List
+            </a>
+
+            <a routerLink="/meal-planner"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition">
+                Meal Planner
+            </a>
+
+            @if (authService.currentUser$ | async; as user) {
+
+                @if (user.role === 'USER') {
+                    <a routerLink="/bookmarks"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Bookmarks
+                    </a>
+                }
+
+                @if (user.role === 'RECIPE_CREATOR') {
+                    <a routerLink="/create-recipe"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Create Recipe
+                    </a>
+
+                    <a routerLink="/creator/dashboard"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Creator Dashboard
+                    </a>
+
+                    <a routerLink="/creator/drafts"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        My Drafts
+                    </a>
+                }
+
+                @if (user.role === 'ADMIN') {
+                    <a routerLink="/admin/dashboard"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Admin Dashboard
+                    </a>
+                }
+
+                <a routerLink="/profile"
+                   routerLinkActive="text-[#D0D8DA]"
+                   class="hover:text-[#D0D8DA] transition">
+                    Profile
+                </a>
+
+                <button
+                    (click)="logout()"
+                    class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition">
+                    Logout
+                </button>
+
+            } @else {
+
+                <a routerLink="/login"
+                   routerLinkActive="text-[#D0D8DA]"
+                   class="hover:text-[#D0D8DA] transition">
+                    Login
+                </a>
+
+                <a routerLink="/register"
+                   routerLinkActive="text-[#D0D8DA]"
+                   class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition px-4 py-2 rounded-md">
+                    Register
+                </a>
+
+            }
+
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button
+            type="button"
+            class="lg:hidden flex items-center justify-center w-10 h-10 rounded-md hover:bg-white/10 transition"
+            (click)="isMobileMenuOpen = !isMobileMenuOpen"
+            [attr.aria-expanded]="isMobileMenuOpen"
+            aria-label="Toggle navigation menu">
+
+            @if (!isMobileMenuOpen) {
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="w-6 h-6"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            } @else {
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     class="w-6 h-6"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke="currentColor"
+                     stroke-width="2">
+                    <path stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            }
+
+        </button>
+
     </div>
 
-    <div class="right flex items-center gap-4 font-[Merriweather] flex-wrap">
+    <!-- Mobile Navigation Dropdown -->
+    @if (isMobileMenuOpen) {
 
-  
-        <a routerLink="/"
-           routerLinkActive="text-[#D0D8DA]"
-           [routerLinkActiveOptions]="{exact: true}"
-           class="hover:text-[#D0D8DA] cursor-pointer">
-            Home
-        </a>
+        <div class="lg:hidden bg-[#738488] border-t border-white/20 px-5 py-4 font-[Merriweather] text-sm flex flex-col gap-4">
 
-        <a routerLink="/recipes"
-           routerLinkActive="text-[#D0D8DA]"
-           class="hover:text-[#D0D8DA] cursor-pointer">
-            Recipes
-        </a>
-        <a routerLink="/shopping-list" class="hover:text-[#D0D8DA]" routerLinkActive="text-[#D0D8DA]" >Shopping List</a>
-        <a routerLink="/meal-planner" class="hover:text-[#D0D8DA]" routerLinkActive="text-[#D0D8DA]" >Meal Planner</a>
+            <a routerLink="/"
+               (click)="closeMobileMenu()"
+               routerLinkActive="text-[#D0D8DA]"
+               [routerLinkActiveOptions]="{exact: true}"
+               class="hover:text-[#D0D8DA] transition">
+                Home
+            </a>
 
-     
-        @if (authService.currentUser$ | async; as user) {
+            <a routerLink="/recipes"
+               (click)="closeMobileMenu()"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition">
+                Recipes
+            </a>
 
-            <!-- Normal User -->
-            @if (user.role === 'USER') {
+            <a routerLink="/shopping-list"
+               (click)="closeMobileMenu()"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition">
+                Shopping List
+            </a>
 
-                <a routerLink="/bookmarks"
+            <a routerLink="/meal-planner"
+               (click)="closeMobileMenu()"
+               routerLinkActive="text-[#D0D8DA]"
+               class="hover:text-[#D0D8DA] transition">
+                Meal Planner
+            </a>
+
+            @if (authService.currentUser$ | async; as user) {
+
+                @if (user.role === 'USER') {
+                    <a routerLink="/bookmarks"
+                       (click)="closeMobileMenu()"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Bookmarks
+                    </a>
+                }
+
+                @if (user.role === 'RECIPE_CREATOR') {
+                    <a routerLink="/create-recipe"
+                       (click)="closeMobileMenu()"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Create Recipe
+                    </a>
+
+                    <a routerLink="/creator/dashboard"
+                       (click)="closeMobileMenu()"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Creator Dashboard
+                    </a>
+
+                    <a routerLink="/creator/drafts"
+                       (click)="closeMobileMenu()"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        My Drafts
+                    </a>
+                }
+
+                @if (user.role === 'ADMIN') {
+                    <a routerLink="/admin/dashboard"
+                       (click)="closeMobileMenu()"
+                       routerLinkActive="text-[#D0D8DA]"
+                       class="hover:text-[#D0D8DA] transition">
+                        Admin Dashboard
+                    </a>
+                }
+
+                <a routerLink="/profile"
+                   (click)="closeMobileMenu()"
                    routerLinkActive="text-[#D0D8DA]"
-                   class="hover:text-[#D0D8DA] cursor-pointer">
-                    Bookmarks
+                   class="hover:text-[#D0D8DA] transition">
+                    Profile
+                </a>
+
+                <button
+                    (click)="logout(); closeMobileMenu()"
+                    class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition w-full text-left">
+                    Logout
+                </button>
+
+            } @else {
+
+                <a routerLink="/login"
+                   (click)="closeMobileMenu()"
+                   routerLinkActive="text-[#D0D8DA]"
+                   class="hover:text-[#D0D8DA] transition">
+                    Login
+                </a>
+
+                <a routerLink="/register"
+                   (click)="closeMobileMenu()"
+                   routerLinkActive="text-[#D0D8DA]"
+                   class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition text-center">
+                    Register
                 </a>
 
             }
 
-            @if (user.role === 'RECIPE_CREATOR') {
+        </div>
 
-                <a routerLink="/create-recipe"
-                   routerLinkActive="text-[#D0D8DA]"
-                   class="hover:text-[#D0D8DA] cursor-pointer">
-                    Create Recipe
-                </a>
+    }
 
-                <a routerLink="/creator/dashboard"
-                   routerLinkActive="text-[#D0D8DA]"
-                   class="hover:text-[#D0D8DA] cursor-pointer">
-                    Creator Dashboard
-                </a>
-
-                <a routerLink="/creator/drafts"
-                   routerLinkActive="text-[#D0D8DA]"
-                   class="hover:text-[#D0D8DA] cursor-pointer">
-                    My Drafts
-                </a>
-            }
-
- 
-            @if (user.role === 'ADMIN') {
-
-                <a routerLink="/admin/dashboard"
-                   routerLinkActive="text-[#D0D8DA]"
-                   class="hover:text-[#D0D8DA] cursor-pointer">
-                    Admin Dashboard
-                </a>
-            }
-
-            <a routerLink="/profile"
-               routerLinkActive="text-[#D0D8DA]"
-               class="hover:text-[#D0D8DA] cursor-pointer">
-                Profile
-            </a>
-
-            <button
-                (click)="logout()"
-                class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition">
-                Logout
-            </button>
-
-        } @else {
-
-           
-            <a routerLink="/login"
-               routerLinkActive="text-[#D0D8DA]"
-               class="hover:text-[#D0D8DA] cursor-pointer">
-                Login
-            </a>
-
-            <a routerLink="/register"
-               routerLinkActive="text-[#D0D8DA]"
-               class="bg-white text-[#738488] px-4 py-2 rounded-md hover:bg-[#D0D8DA] transition">
-                Register
-            </a>
-
-        }
-
-    </div>
 </div>

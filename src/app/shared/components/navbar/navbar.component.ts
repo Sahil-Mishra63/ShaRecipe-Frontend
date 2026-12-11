@@ -15,8 +15,14 @@ export class NavbarComponent {
 
   constructor(public authService: AuthService){}
 
+  isMobileMenuOpen = false;
+
   logout(): void {
     this.authService.logout();
   }
+
+  closeMobileMenu(): void {
+  this.isMobileMenuOpen = false;
+}
 
 }
