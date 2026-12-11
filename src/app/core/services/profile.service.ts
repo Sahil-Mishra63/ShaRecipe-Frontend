@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { AuthService } from './auth.service';
+import { environment } from '../../../environments/environment';
 
 import {
     ProfileResponse,
@@ -16,7 +17,7 @@ import {
 })
 export class ProfileService {
 
-    private readonly API_URL = 'http://localhost:5000/api/profile';
+    private readonly API_URL = `${environment.apiUrl}/profile`;
 
     constructor(
         private http: HttpClient,

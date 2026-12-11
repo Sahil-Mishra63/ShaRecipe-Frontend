@@ -1,0 +1,279 @@
+
+<div class="planner-page">
+
+  <!-- Page Header -->
+  <div class="planner-header">
+    <div>
+      <span class="eyebrow">YOUR PERSONAL FOOD SCHEDULE</span>
+      <h1>Weekly Meal Planner</h1>
+      <p>Organise your meals and make your week easier.</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="today-button"
+        type="button"
+        (click)="goToCurrentWeek()">
+        Today
+      </button>
+
+      <button
+        class="save-button"
+        type="button"
+        [disabled]="saving || loading"
+        (click)="saveMealPlan()">
+        {{ saving ? 'Saving...' : 'Save Meal Plan' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Week Navigation -->
+  <div class="week-navigation">
+    <div class="week-info">
+      <h2>{{ weekLabel }}</h2>
+      <span>Monday – Sunday</span>
+    </div>
+
+    <div class="week-controls">
+      <button
+        type="button"
+        class="nav-button"
+        aria-label="Previous week"
+        (click)="previousWeek()">
+        &#8592;
+      </button>
+
+      <button
+        type="button"
+        class="nav-button"
+        aria-label="Next week"
+        (click)="nextWeek()">
+        &#8594;
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  @if (successMessage) {
+    <div class="message success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading-container">
+      <div class="loader"></div>
+      <p>Loading your weekly meal plan...</p>
+    </div>
+  }
+
+  <!-- Weekly Planner -->
+  @if (!loading) {
+
+    <div class="planner-grid">
+
+      @for (day of days; track day.date) {
+
+        <section class="day-card">
+
+          <!-- Day Header -->
+          <div class="day-header">
+            <div>
+              <h3>{{ getDayName(day.date) }}</h3>
+              <span>{{ getFormattedDate(day.date) }}</span>
+            </div>
+
+          </div>
+
+          <!-- Meal Slots -->
+          <div class="meal-list">
+
+            @for (meal of day.meals; track meal.type) {
+
+              <div class="meal-section">
+
+                <div class="meal-heading">
+                  <h4>{{ getMealLabel(meal.type) }}</h4>
+                  <span>{{ meal.recipes.length }}</span>
+                </div>
+
+                <!-- Selected Recipes -->
+                @if (meal.recipes.length > 0) {
+
+                  <div class="planned-recipes">
+
+                    @for (item of meal.recipes; track $index) {
+
+                      <div class="planned-recipe">
+
+                        @if (getRecipeDetails(item); as recipe) {
+
+                          <img
+                            [src]="recipe.image || 'assets/images/recipe-placeholder.jpg'"
+                            [alt]="recipe.name"
+                            class="recipe-thumbnail">
+
+                          <div class="recipe-information">
+                            <p class="recipe-name">{{ recipe.name }}</p>
+                            <span>{{ item.servings }} servings</span>
+                          </div>
+
+                        } @else {
+
+                          <div class="recipe-information">
+                            <p class="recipe-name">Recipe unavailable</p>
+                            <span>{{ item.servings }} servings</span>
+                          </div>
+
+                        }
+
+                        <button
+                          type="button"
+                          class="remove-recipe"
+                          title="Remove recipe"
+                          (click)="removeRecipeFromMeal(day.date, meal.type, $index)">
+                          &times;
+                        </button>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                } @else {
+
+                  <p class="empty-meal">No meals planned yet</p>
+
+                }
+
+                <!-- Add Recipe -->
+                <button
+                  type="button"
+                  class="add-recipe-button"
+                  (click)="openRecipePicker(day.date, meal.type)">
+                  + Add recipe
+                </button>
+
+              </div>
+
+            }
+
+          </div>
+
+        </section>
+
+      }
+
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="planner-footer">
+
+      <p>Your changes are saved when you select Save Meal Plan.</p>
+
+      <button
+        type="button"
+        class="delete-plan-button"
+        [disabled]="saving"
+        (click)="deleteMealPlan()">
+        Clear this week's plan
+      </button>
+
+    </div>
+
+  }
+
+  <!-- Recipe Picker Modal -->
+  @if (showRecipePicker) {
+
+    <div class="modal-overlay" (click)="closeRecipePicker()">
+
+      <div
+        class="recipe-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="recipe-modal-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">ADD TO YOUR PLAN</span>
+            <h2 id="recipe-modal-title">Choose a Recipe</h2>
+            <p>
+              {{ selectedMealType ? getMealLabel(selectedMealType) : '' }}
+              · {{ getFormattedDate(selectedDayDate) }}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="close-modal"
+            aria-label="Close"
+            (click)="closeRecipePicker()">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-content">
+
+          @if (recipes.length > 0) {
+
+            <div class="recipe-picker-grid">
+
+              @for (recipe of recipes; track recipe.id) {
+
+                <button
+                  type="button"
+                  class="recipe-picker-card"
+                  (click)="addRecipeToMeal(recipe)">
+
+                  <img
+                    [src]="recipe.image || 'assets/images/recipe-placeholder.jpg'"
+                    [alt]="recipe.name">
+
+                  <div class="picker-recipe-info">
+                    <h3>{{ recipe.name }}</h3>
+
+                    <span>
+                      {{ recipe.category || 'Recipe' }}
+                    </span>
+
+                    @if (recipe.cookingTime) {
+                      <small>{{ recipe.cookingTime }} min</small>
+                    }
+                  </div>
+
+                  <span class="picker-add">+</span>
+
+                </button>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="no-recipes">
+              <h3>No recipes available</h3>
+              <p>Publish some recipes before adding meals to your plan.</p>
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

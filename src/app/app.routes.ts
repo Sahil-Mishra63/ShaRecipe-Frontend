@@ -17,6 +17,8 @@ import { CreatorDraftsComponent } from './features/creator-drafts/creator-drafts
 import { AdminUsersComponent } from './features/admin-users/admin-users.component';
 import { AdminRecipesComponent } from './features/admin-recipes/admin-recipes.component';
 import { AdminCommentsComponent } from './features/admin-comments/admin-comments.component';
+import { MealPlannerComponent } from './features/meal-planner/meal-planner.component';
+import { ShoppingListComponent } from './features/shopping-list/shopping-list.component';
 
 export const routes: Routes = [
     {
@@ -116,6 +118,16 @@ export const routes: Routes = [
         component: AdminCommentsComponent,
         canActivate: [authGuard, roleGuard],
         data: { roles: ['ADMIN'] }
+    },
+    {
+        path: 'meal-planner',
+        component: MealPlannerComponent,
+        canActivate: [authGuard]
+    },
+    {
+        path: 'shopping-list',
+        component: ShoppingListComponent,
+        canActivate: [authGuard]
     },
     {
         path: '**',

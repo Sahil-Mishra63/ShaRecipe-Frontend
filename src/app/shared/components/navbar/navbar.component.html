@@ -23,6 +23,8 @@
            class="hover:text-[#D0D8DA] cursor-pointer">
             Recipes
         </a>
+        <a routerLink="/shopping-list" class="hover:text-[#D0D8DA]" routerLinkActive="text-[#D0D8DA]" >Shopping List</a>
+        <a routerLink="/meal-planner" class="hover:text-[#D0D8DA]" routerLinkActive="text-[#D0D8DA]" >Meal Planner</a>
 
      
         @if (authService.currentUser$ | async; as user) {

@@ -1,0 +1,247 @@
+
+.shopping-page {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 45px 30px;
+  color: #293638;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 25px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #738488;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.subtitle {
+  color: #7c898b;
+  margin-top: 9px;
+}
+
+.week-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #536366;
+}
+
+.week-navigation button,
+.current-week-btn {
+  background: #fff;
+  border: 1px solid #dce3e3;
+  padding: 10px 14px;
+  border-radius: 7px;
+  color: #536366;
+  cursor: pointer;
+}
+
+.week-navigation button:hover,
+.current-week-btn:hover {
+  background: #f1f5f5;
+}
+
+.progress-card,
+.list-container {
+  background: #fff;
+  border: 1px solid #e5eaea;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.progress-card {
+  margin-bottom: 25px;
+}
+
+.progress-info,
+.progress-summary,
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.progress-info h3,
+.list-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.progress-info p,
+.list-header p {
+  color: #849092;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.progress-info strong {
+  font-size: 22px;
+  color: #738488;
+}
+
+.progress-track {
+  height: 8px;
+  background: #edf1f1;
+  border-radius: 20px;
+  margin: 22px 0 12px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #738488;
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.progress-summary {
+  color: #849092;
+  font-size: 12px;
+}
+
+.list-header {
+  margin-bottom: 20px;
+}
+
+.ingredient-list {
+  border-top: 1px solid #edf0f0;
+}
+
+.ingredient-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 19px 5px;
+  border-bottom: 1px solid #edf0f0;
+}
+
+.ingredient-check {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  margin-top: 3px;
+}
+
+.ingredient-check input {
+  position: absolute;
+  opacity: 0;
+}
+
+.custom-checkbox {
+  height: 19px;
+  width: 19px;
+  border: 1.5px solid #bdc8c9;
+  border-radius: 5px;
+}
+
+.ingredient-check input:checked + .custom-checkbox {
+  background: #738488;
+  border-color: #738488;
+}
+
+.ingredient-check input:checked + .custom-checkbox::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 2px 6px;
+}
+
+.ingredient-details {
+  flex: 1;
+}
+
+.ingredient-details h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.quantity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quantity-list p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #687779;
+  margin: 0;
+}
+
+.recipe-source {
+  color: #9aa5a6;
+}
+
+.ingredient-row.completed .ingredient-details h3 {
+  color: #9aa5a6;
+  text-decoration: line-through;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 55px 20px;
+  color: #849092;
+}
+
+.empty-state h3 {
+  color: #344346;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .shopping-page {
+    padding: 30px 16px;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .week-navigation {
+    width: 100%;
+  }
+
+  .week-navigation span {
+    flex: 1;
+    text-align: center;
+  }
+
+  .progress-card,
+  .list-container {
+    padding: 18px;
+  }
+}

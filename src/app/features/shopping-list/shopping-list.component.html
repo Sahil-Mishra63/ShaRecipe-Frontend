@@ -1,0 +1,110 @@
+
+<div class="shopping-page">
+
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">MEAL PLANNING</p>
+      <h1>Your Shopping List</h1>
+      <p class="subtitle">
+        Everything you need for the meals planned this week.
+      </p>
+    </div>
+
+    <div class="week-navigation">
+      <button type="button" (click)="changeWeek(-1)">Previous</button>
+
+      <span>{{ weekStartDate | date:'mediumDate' }} – {{ weekEndDate | date:'mediumDate' }}</span>
+
+      <button type="button" (click)="changeWeek(1)">Next</button>
+    </div>
+  </div>
+
+  <div class="progress-card">
+    <div class="progress-info">
+      <div>
+        <h3>Shopping progress</h3>
+        <p>{{ completedCount }} of {{ shoppingItems.length }} ingredients collected</p>
+      </div>
+
+      <strong>{{ progressPercentage }}%</strong>
+    </div>
+
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        [style.width.%]="progressPercentage">
+      </div>
+    </div>
+
+    <div class="progress-summary">
+      <span>{{ remainingCount }} remaining</span>
+      <span>{{ completedCount }} completed</span>
+    </div>
+  </div>
+
+  <div class="list-container">
+
+    <div class="list-header">
+      <div>
+        <h2>Ingredients</h2>
+        <p>Ingredients from all your planned recipes.</p>
+      </div>
+
+      <button type="button" class="current-week-btn" (click)="goToCurrentWeek()">
+        Current week
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state">
+        <p>Preparing your shopping list...</p>
+      </div>
+    }
+    @else if (errorMessage) {
+      <div class="empty-state">
+        <p>{{ errorMessage }}</p>
+      </div>
+    }
+    @else if (shoppingItems.length === 0) {
+      <div class="empty-state">
+        <h3>No ingredients yet</h3>
+        <p>Add recipes to your weekly meal planner to generate a shopping list.</p>
+      </div>
+    }
+    @else {
+      <div class="ingredient-list">
+
+        @for (item of shoppingItems; track item.name) {
+          <div class="ingredient-row" [class.completed]="item.checked">
+
+            <label class="ingredient-check">
+              <input
+                type="checkbox"
+                [checked]="item.checked"
+                (change)="toggleItem(item)">
+
+              <span class="custom-checkbox"></span>
+            </label>
+
+            <div class="ingredient-details">
+              <h3>{{ item.name }}</h3>
+
+              <div class="quantity-list">
+                @for (entry of item.quantities; track $index) {
+                  <p>
+                    <span>{{ entry.quantity || 'Quantity not specified' }}</span>
+                    <span class="recipe-source">{{ entry.recipeName }}</span>
+                  </p>
+                }
+              </div>
+            </div>
+
+          </div>
+        }
+
+      </div>
+    }
+
+  </div>
+
+</div>
